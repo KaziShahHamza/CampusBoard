@@ -185,11 +185,7 @@ async def list_paginated_posts(
     # Fetch requested page slice
     offset = (page - 1) * limit
     items_stmt = (
-        select(Post)
-        .where(*conditions)
-        .order_by(*order_clauses)
-        .offset(offset)
-        .limit(limit)
+        select(Post).where(*conditions).order_by(*order_clauses).offset(offset).limit(limit)
     )
     posts = list((await db.execute(items_stmt)).scalars().all())
     hydrated_items = await hydrate_posts(db, posts, current_user_id)

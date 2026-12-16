@@ -13,7 +13,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
-from app.routers import posts, profiles
+from app.routers import comments, posts, profiles
 
 
 # Build and configure the FastAPI application instance
@@ -50,6 +50,7 @@ def create_app() -> FastAPI:
     # Mount versioned REST API routers
     application.include_router(profiles.router, prefix=settings.API_V1_PREFIX)
     application.include_router(posts.router, prefix=settings.API_V1_PREFIX)
+    application.include_router(comments.router, prefix=settings.API_V1_PREFIX)
 
     return application
 

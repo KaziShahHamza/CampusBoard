@@ -28,7 +28,7 @@ This document defines mandatory engineering, Git, security, and quality rules fo
   - Keep interactive components accessible (semantic HTML, keyboard focus, ARIA labels).
 
 ## 4. Product Scope & Domain Rules
-- **Single campus-wide Facebook Group layout** with views for: **Feed**, **Complain Board**, **Upcoming Events**, **Live Chat**, **Members**, and **Profiles** (NO Request Board).
+- **Single campus-wide Facebook Group layout** with views for: **Feed**, **Complain Board**, **Upcoming Events**, **Live Chat**, and **Profiles** (NO Request Board, NO Members page).
 - **Roles:** `student` and `admin`.
   - Students: create/delete own posts, mark own posts solved, comment/reply (1-level nested), upvote/downvote, chat, update own profile & avatar.
   - Admins: all student permissions + create/manage Upcoming Events, pin announcements, moderate/delete any post, mark any complaint solved.

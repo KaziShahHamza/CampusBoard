@@ -7,12 +7,11 @@ CampusBoard follows a **single campus-wide Facebook Group** mental model. Below 
 ## Global Group Shell (Persistent across authenticated pages)
 Like Facebook Groups, authenticated pages share a consistent layout shell:
 - **Top Navigation Bar:** CampusBoard logo/title, quick search input, notification/admin badge, and logged-in user avatar dropdown (My Profile, Edit Profile, Logout).
-- **Group Header Banner (on Feed / Complaints / Events / Members):** Campus cover banner, group title ("CampusBoard — University Community"), member count, and horizontal **Group Navigation Tabs**:
+- **Group Header Banner (on Feed / Complaints / Events):** Campus cover banner, group title ("CampusBoard — University Community"), member count, and horizontal **Group Navigation Tabs**:
   1. **Discussion (Feed)** (`/`)
   2. **Complain Board** (`/complaints`)
   3. **Upcoming Events** (`/events`)
   4. **Live Chat** (`/chat`)
-  5. **Members** (`/members`)
 - **3-Column Desktop Layout (collapses cleanly on tablet/mobile):**
   - **Left Sidebar:** Quick navigation links, Department filter shortcuts, and user mini-card.
   - **Center Column:** Main feed, complaints list, events list, or post detail.
@@ -20,7 +19,7 @@ Like Facebook Groups, authenticated pages share a consistent layout shell:
 
 ---
 
-## Page-by-Page Inventory (9 Pages + 4 Key Modals)
+## Page-by-Page Inventory (8 Pages + 4 Key Modals)
 
 ### 1. Login Page (`/login`)
 - Email + Password form (React Hook Form + Zod validation).
@@ -70,13 +69,12 @@ Like Facebook Groups, authenticated pages share a consistent layout shell:
   - **Left Channel List:** `#general`, `#academics`, `#campus-life`, `#help` + live online user count indicator.
   - **Main Chat Window:** Last 100 messages in the selected channel (auto-scrolling, clickable sender avatar/name, timestamps, typing indicator `"X is typing..."`, and message composer with moderation feedback).
 
-### 9. Members Directory (`/members`) & User Profile Pages (`/profile` & `/users/[id]`)
-- **Members Directory (`/members`):** Searchable/filterable list of students by Name or Department, showing Admins badge and clicking any member opens `/users/[id]`.
+### 8. User Profile Pages (`/profile` & `/users/[id]`)
 - **Personal Profile (`/profile`):**
   - Cover/header with Avatar upload button (Supabase Storage `avatars` bucket), Full Name, Department, Batch, Bio, Role badge, and **Edit Profile** button.
   - Tabs: **My Posts** and **My Comments**.
 - **Public Profile (`/users/[id]`):**
-  - Read-only view of a student's avatar, Full Name, Department, Batch, Bio, and their public (non-anonymous) posts and comments.
+  - Read-only view of a student's avatar, Full Name, Department, Batch, Bio, and their public (non-anonymous) posts and comments (opened when clicking any user's name or avatar on posts/comments/chat).
 
 ---
 
@@ -91,4 +89,4 @@ Like Facebook Groups, authenticated pages share a consistent layout shell:
 ## Figma Handoff Order (Suggested)
 1. **Batch 1 (Auth):** `/login`, `/register`, `/onboarding`
 2. **Batch 2 (Core Group Shell & Feed):** `/` (Feed), `/complaints`, Create Post Modal, `/posts/[id]`
-3. **Batch 3 (Community Features):** `/events`, `/chat`, `/members`, `/profile` & `/users/[id]`
+3. **Batch 3 (Community Features):** `/events`, `/chat`, `/profile` & `/users/[id]`

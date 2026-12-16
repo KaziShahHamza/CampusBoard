@@ -21,7 +21,7 @@ Every phase is developed on its own feature branch (never directly on `main`) in
   2. `feat(backend): configure SQLAlchemy 2.0 async engine, Alembic, and base models`
   3. `feat(backend): add profiles, posts, comments, votes, events, and chat models + initial migration`
   4. `feat(backend): implement Supabase JWT auth middleware, role guards, and SlowAPI rate limiter`
-  5. `feat(backend): add profile & members directory endpoints + pytest suite`
+  5. `feat(backend): add profile endpoints + pytest suite`
 - **Gate:** `pytest` + `ruff check` + Code Review + Security Review → PR into `main`.
 
 ---
@@ -82,12 +82,12 @@ Every phase is developed on its own feature branch (never directly on `main`) in
 
 ---
 
-## Phase 7: Events, Live Chat, Members, Profiles & E2E Deployment *(Awaits Figma PNG Batch 3)*
+## Phase 7: Events, Live Chat, Profiles & E2E Deployment *(Awaits Figma PNG Batch 3)*
 - **Branch:** `feat/phase-7-events-chat-profiles`
 - **Commits:**
   1. `feat(frontend): build Upcoming Events page and Admin Create/Edit Event modal`
   2. `feat(frontend): build Live Chat workspace with Socket.IO channels, presence, and typing indicators`
-  3. `feat(frontend): build Members Directory, Personal Profile (with avatar upload), and Public Profile pages`
+  3. `feat(frontend): build Personal Profile (with avatar upload) and Public Profile pages`
   4. `test(e2e): add Playwright end-to-end tests for auth, posting, complaints, events, and chat`
   5. `chore(deploy): add Render config (render.yaml), Vercel settings, and deployment runbook`
 - **Gate:** Full backend `pytest` + frontend `vitest` + Playwright E2E + Final Code & Security Review → PR into `main`.

@@ -11,7 +11,6 @@ Auth Header (for protected endpoints): `Authorization: Bearer <supabase_access_t
 | `GET` | `/profiles/me` | Required | Get (or auto-provision) current user's profile |
 | `PATCH` | `/profiles/me` | Required | Update Full Name, Department, Batch, Bio, Avatar URL, Onboarding flag |
 | `GET` | `/profiles/{user_id}` | Required | Public profile + non-anonymous posts & comments |
-| `GET` | `/members` | Required | Paginated Members Directory (`?search=&department=&page=&limit=`) |
 
 ## 2. Posts & Complain Board (`/api/v1/posts`)
 | Method | Path | Auth | Description |

@@ -7,12 +7,13 @@
 
 "use client";
 
-import { ChevronDown, GraduationCap, LogOut, Search, Shield, User } from "lucide-react";
+import { ChevronDown, LogOut, Search, Shield, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getInitials } from "@/components/auth/AvatarPicker";
+import { BrandLogo } from "@/components/shell/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/api";
 
@@ -49,11 +50,8 @@ export function TopNavbar({
     <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB] bg-white">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-4">
         {/* Brand logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB] text-white">
-            <GraduationCap className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <span className="text-lg font-bold tracking-tight text-[#111827]">CampusBoard</span>
+        <Link href="/" className="group flex shrink-0 items-center">
+          <BrandLogo size="md" />
         </Link>
 
         {/* Centered search bar */}

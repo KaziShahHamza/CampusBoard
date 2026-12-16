@@ -6,7 +6,8 @@
  */
 
 import type { ReactNode } from "react";
-import { Calendar, GraduationCap, MessageSquare, MessagesSquare } from "lucide-react";
+import { Calendar, MessageSquare, MessagesSquare } from "lucide-react";
+import { BrandLogo } from "@/components/shell/BrandLogo";
 
 // Props configuring the hero copy and card content inside the auth split shell
 interface AuthSplitShellProps {
@@ -58,12 +59,7 @@ export function AuthSplitShell({
 
         {/* Brand logo and hero headline */}
         <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#2563EB] shadow-xs">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">CampusBoard</span>
-          </div>
+          <BrandLogo variant="inverted" size="lg" />
 
           <h1 className="mt-6 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:mt-24 lg:text-4xl">
             {heroTitle}

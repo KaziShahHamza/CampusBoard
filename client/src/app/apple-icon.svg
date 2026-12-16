@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <linearGradient id="cb-apple-grad" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#cb-apple-grad)" />
+  <path
+    d="M90 45L34 73L90 101L146 73L90 45Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M54 89V117C54 127.5 70.1 135 90 135C109.9 135 126 127.5 126 117V89L90 107L54 89Z"
+    fill="#FFFFFF"
+    fill-opacity="0.92"
+  />
+  <path
+    d="M140 77V111"
+    stroke="#FFFFFF"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+  <circle cx="140" cy="116" r="7" fill="#FFFFFF" />
+</svg>

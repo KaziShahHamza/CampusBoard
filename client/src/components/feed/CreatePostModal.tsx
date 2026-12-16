@@ -134,14 +134,14 @@ export function CreatePostModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="cb-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-post-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[540px] rounded-xl border border-[#E5E7EB] bg-white shadow-xl"
+        className="cb-modal-enter w-full max-w-[540px] rounded-xl border border-[#E5E7EB] bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

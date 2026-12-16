@@ -6,7 +6,9 @@
  */
 
 import type { ReactNode } from "react";
-import { Calendar, GraduationCap, MessageSquare, MessagesSquare } from "lucide-react";
+import { Calendar, MessageSquare, MessagesSquare } from "lucide-react";
+import { BrandLogo } from "@/components/shell/BrandLogo";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 
 // Props configuring the hero copy and card content inside the auth split shell
 interface AuthSplitShellProps {
@@ -43,7 +45,7 @@ export function AuthSplitShell({
   children,
 }: AuthSplitShellProps) {
   return (
-    <div className="min-h-screen bg-[#F3F4F6] lg:grid lg:grid-cols-[45%_55%]">
+    <div className="min-h-screen bg-[#F3F4F6] transition-colors duration-200 lg:grid lg:grid-cols-[45%_55%] dark:bg-slate-950">
       {/* Desktop left brand column / mobile top hero banner */}
       <aside className="relative overflow-hidden bg-[#2563EB] px-6 pb-16 pt-8 text-white lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-12">
         {/* Decorative subtle translucent rings matching Figma background */}
@@ -58,12 +60,7 @@ export function AuthSplitShell({
 
         {/* Brand logo and hero headline */}
         <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#2563EB] shadow-xs">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">CampusBoard</span>
-          </div>
+          <BrandLogo variant="inverted" size="lg" />
 
           <h1 className="mt-6 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:mt-24 lg:text-4xl">
             {heroTitle}
@@ -96,7 +93,10 @@ export function AuthSplitShell({
 
       {/* Form card panel */}
       <main className="relative z-20 -mt-10 flex flex-col items-center justify-center px-4 pb-10 lg:mt-0 lg:px-12 lg:py-12">
-        <div className="w-full max-w-[440px] rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-4 flex w-full max-w-[440px] justify-end lg:absolute lg:right-6 lg:top-6 lg:mb-0 lg:w-auto">
+          <ThemeToggle variant="floating" />
+        </div>
+        <div className="w-full max-w-[440px] rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           {children}
         </div>
 

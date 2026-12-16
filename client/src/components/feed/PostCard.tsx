@@ -57,7 +57,7 @@ export function PostCard({
 
   return (
     <article
-      className={`rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs transition hover:border-gray-300 ${
+      className={`cb-card-interactive rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs hover:border-gray-300 ${
         post.is_pinned ? "border-l-4 border-l-[#D97706]" : ""
       }`}
     >

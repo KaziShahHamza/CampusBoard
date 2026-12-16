@@ -51,10 +51,10 @@ export function GroupHeaderTabs({ openComplaintsCount }: GroupHeaderTabsProps) {
               key={tab.href}
               href={tab.href}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-medium transition ${
+              className={`relative flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-medium transition-all duration-150 ${
                 isActive
                   ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent text-[#4B5563] hover:text-[#111827]"
+                  : "border-transparent text-[#4B5563] hover:border-gray-300 hover:text-[#111827]"
               }`}
             >
               <span>{tab.label}</span>

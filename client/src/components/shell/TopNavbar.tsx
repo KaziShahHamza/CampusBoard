@@ -7,12 +7,14 @@
 
 "use client";
 
-import { ChevronDown, GraduationCap, LogOut, Search, Shield, User } from "lucide-react";
+import { ChevronDown, LogOut, Search, Shield, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getInitials } from "@/components/auth/AvatarPicker";
+import { BrandLogo } from "@/components/shell/BrandLogo";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/api";
 
@@ -46,14 +48,11 @@ export function TopNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB] bg-white">
+    <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-4">
         {/* Brand logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB] text-white">
-            <GraduationCap className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <span className="text-lg font-bold tracking-tight text-[#111827]">CampusBoard</span>
+        <Link href="/" className="group flex shrink-0 items-center">
+          <BrandLogo size="md" />
         </Link>
 
         {/* Centered search bar */}
@@ -74,8 +73,10 @@ export function TopNavbar({
           </div>
         </div>
 
-        {/* User avatar menu */}
+        {/* Theme toggle & user avatar menu */}
         <div className="relative flex items-center gap-2.5">
+          <ThemeToggle variant="navbar" />
+
           {profile?.role === "admin" && (
             <span className="hidden items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 sm:inline-flex">
               <Shield className="h-3.5 w-3.5" aria-hidden="true" />

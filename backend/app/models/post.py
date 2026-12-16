@@ -43,9 +43,7 @@ class Post(TimestampMixin, Base):
     )
 
     # Unique post identifier
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
     # Author profile ID (masked in API responses when is_anonymous is True)
     author_id: Mapped[uuid.UUID] = mapped_column(

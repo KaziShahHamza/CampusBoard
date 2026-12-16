@@ -19,9 +19,7 @@ class Comment(Base):
     __table_args__ = (Index("ix_comments_post_created", "post_id", "created_at"),)
 
     # Unique comment identifier
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
     # Parent post identifier
     post_id: Mapped[uuid.UUID] = mapped_column(

@@ -14,8 +14,8 @@ import uuid
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 
+from alembic import op
 from app.models.chat import PRESET_CHAT_CHANNELS
 
 # Revision identifiers used by Alembic
@@ -243,7 +243,9 @@ def upgrade() -> None:
         ),
     )
     op.create_index("ix_chat_messages_sender_id", "chat_messages", ["sender_id"])
-    op.create_index("ix_chat_messages_channel_created", "chat_messages", ["channel_id", "created_at"])
+    op.create_index(
+        "ix_chat_messages_channel_created", "chat_messages", ["channel_id", "created_at"]
+    )
 
     # Seed the four preset campus chat channels
     op.bulk_insert(

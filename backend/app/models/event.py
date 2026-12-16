@@ -18,9 +18,7 @@ class Event(Base):
     __tablename__ = "events"
 
     # Unique event identifier
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
     # Admin who created the event (nullable if creator account is deleted)
     created_by: Mapped[uuid.UUID | None] = mapped_column(
@@ -42,9 +40,7 @@ class Event(Base):
     organizer: Mapped[str] = mapped_column(String(120), nullable=False)
 
     # Event start timestamp in UTC
-    starts_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, index=True
-    )
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
 
     # Optional event end timestamp in UTC
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

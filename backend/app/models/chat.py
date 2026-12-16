@@ -30,9 +30,7 @@ class ChatChannel(Base):
     __tablename__ = "chat_channels"
 
     # Unique channel identifier
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
     # URL-safe channel slug (e.g., "general", "academics")
     slug: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
@@ -50,9 +48,7 @@ class ChatMessage(Base):
     __table_args__ = (Index("ix_chat_messages_channel_created", "channel_id", "created_at"),)
 
     # Unique message identifier
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
     # Target chat channel identifier
     channel_id: Mapped[uuid.UUID] = mapped_column(

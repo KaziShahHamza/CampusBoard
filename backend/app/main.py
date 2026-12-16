@@ -12,6 +12,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
+from app.routers import profiles
 
 
 # Build and configure the FastAPI application instance
@@ -43,6 +44,9 @@ def create_app() -> FastAPI:
     @application.get("/health", tags=["Health"])
     async def health_check() -> dict[str, str]:
         return {"status": "ok", "environment": settings.ENVIRONMENT}
+
+    # Mount versioned REST API routers
+    application.include_router(profiles.router, prefix=settings.API_V1_PREFIX)
 
     return application
 

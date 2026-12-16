@@ -25,6 +25,7 @@ os.environ["ALLOWED_EMAIL_DOMAINS"] = ""
 import app.models  # noqa: E402, F401
 from app.core.config import get_settings  # noqa: E402
 from app.core.database import Base, get_db  # noqa: E402
+from app.core.rate_limit import limiter  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 
@@ -74,6 +75,7 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 @pytest.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     get_settings.cache_clear()
+    limiter.reset()
     application = create_app()
 
     # Override FastAPI DB dependency to reuse the test's in-memory session

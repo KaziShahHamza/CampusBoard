@@ -39,8 +39,10 @@ class Settings(BaseSettings):
     # Expected JWT audience claim issued by Supabase Auth
     SUPABASE_JWT_AUDIENCE: str = "authenticated"
 
-    # Google Gemini API key for AI content moderation
+    # Google Gemini API key and moderation tuning settings
     GEMINI_API_KEY: str = ""
+    GEMINI_MODERATION_MODEL: str = "gemini-2.5-flash"
+    GEMINI_TIMEOUT_SECONDS: float = 4.0
 
     # Comma-separated allowed CORS origins for FastAPI and Socket.IO
     CORS_ORIGINS: str = "http://localhost:3000"

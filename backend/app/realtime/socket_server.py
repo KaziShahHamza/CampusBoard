@@ -70,11 +70,20 @@ async def authenticate_socket_handshake(
     }
 
 
-# Register core Socket.IO lifecycle handlers (connect/disconnect) on a server
+# Register core Socket.IO lifecycle and chat handlers on a server
 def register_core_handlers(
     sio: socketio.AsyncServer,
     session_factory: SessionFactory = AsyncSessionLocal,
 ) -> None:
+    from app.realtime.chat_handlers import (
+        ChannelPresenceTracker,
+        SocketRateLimiter,
+        register_chat_handlers,
+    )
+
+    presence = ChannelPresenceTracker()
+    rate_limiter = SocketRateLimiter()
+
     # Authenticate incoming Socket.IO connections before accepting handshake
     @sio.event
     async def connect(
@@ -83,10 +92,22 @@ def register_core_handlers(
         user_session = await authenticate_socket_handshake(environ, auth, session_factory)
         await sio.save_session(sid, user_session)
 
-    # Clean up socket session state on disconnect
+    # Clean up channel presence and broadcast updated counts on disconnect
     @sio.event
     async def disconnect(sid: str) -> None:
-        return None
+        for slug, online_count in presence.disconnect(sid):
+            await sio.emit(
+                "presence_update",
+                {"channel_slug": slug, "online_count": online_count},
+                room=slug,
+            )
+
+    register_chat_handlers(
+        sio=sio,
+        session_factory=session_factory,
+        presence=presence,
+        rate_limiter=rate_limiter,
+    )
 
 
 # Build a configured python-socketio AsyncServer with strict CORS origins

@@ -153,12 +153,12 @@ async def test_comments_nesting_moderation_and_delete(
     assert empty_comments["total"] == 0
 
 
-# Verify Admin-only event CRUD, upcoming/past scope filtering, and student RSVP toggling
-async def test_events_admin_rbac_scopes_and_rsvp(
+# Verify open event creation, creator-or-admin RBAC, scopes, and student RSVP toggling
+async def test_events_open_creation_creator_or_admin_rbac_and_rsvp(
     client: AsyncClient,
     db_session: AsyncSession,
 ) -> None:
-    _, student1_headers = await _auth_headers(
+    student1_id, student1_headers = await _auth_headers(
         client, db_session, email="s1@campus.edu", full_name="Student One"
     )
     _, student2_headers = await _auth_headers(
@@ -173,19 +173,49 @@ async def test_events_admin_rbac_scopes_and_rsvp(
     future_end = (now + timedelta(days=3, hours=2)).isoformat()
     past_start = (now - timedelta(days=5)).isoformat()
 
-    # Student cannot create an event
+    # Any authenticated student can create an event without moderation
     student_create = await client.post(
         "/api/v1/events",
         headers=student1_headers,
         json={
-            "title": "Unauthorized Event",
-            "description": "Students cannot create official events.",
-            "location": "Auditorium",
-            "organizer": "Student",
+            "title": "Student Study Jam",
+            "description": "Peer-led exam prep session for CSE and EEE students.",
+            "location": "Library Room 204",
+            "organizer": "CSE Study Group",
             "starts_at": future_start,
+            "ends_at": future_end,
         },
     )
-    assert student_create.status_code == 403
+    assert student_create.status_code == 201
+    student_event_id = student_create.json()["id"]
+    assert student_create.json()["created_by"] == str(student1_id)
+
+    # Another student (non-creator, non-admin) cannot edit or delete student1's event
+    assert (
+        await client.patch(
+            f"/api/v1/events/{student_event_id}",
+            headers=student2_headers,
+            json={"location": "Hacked Room"},
+        )
+    ).status_code == 403
+    assert (
+        await client.delete(f"/api/v1/events/{student_event_id}", headers=student2_headers)
+    ).status_code == 403
+
+    # Creator student can edit their own event
+    creator_patch = await client.patch(
+        f"/api/v1/events/{student_event_id}",
+        headers=student1_headers,
+        json={"location": "Library Room 305"},
+    )
+    assert creator_patch.status_code == 200
+    assert creator_patch.json()["location"] == "Library Room 305"
+
+    # Admin can delete another student's event
+    admin_del_student_event = await client.delete(
+        f"/api/v1/events/{student_event_id}", headers=admin_headers
+    )
+    assert admin_del_student_event.status_code == 204
 
     # Admin creates an upcoming event and a past event
     upcoming_resp = await client.post(
@@ -216,7 +246,7 @@ async def test_events_admin_rbac_scopes_and_rsvp(
     )
     assert past_resp.status_code == 201
 
-    # Student cannot update or delete an event
+    # Non-creator student cannot update or delete an admin's event
     assert (
         await client.patch(
             f"/api/v1/events/{event_id}",

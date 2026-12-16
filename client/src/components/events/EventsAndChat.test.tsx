@@ -54,8 +54,8 @@ describe("Events Schema, EventCard & ChatMessageList", () => {
     expect(badTime.success).toBe(false);
   });
 
-  // Verify EventCard toggles RSVP and gates Edit/Delete strictly to Admins
-  it("handles EventCard RSVP click and Admin action visibility", async () => {
+  // Verify EventCard toggles RSVP and gates Edit/Delete to event creator or Admin
+  it("handles EventCard RSVP click and creator/admin action visibility", async () => {
     const user = userEvent.setup();
     const onToggleRsvp = vi.fn();
     const onEdit = vi.fn();
@@ -65,7 +65,7 @@ describe("Events Schema, EventCard & ChatMessageList", () => {
       <EventCard
         event={SAMPLE_EVENT}
         index={0}
-        isAdmin={false}
+        canManage={false}
         onToggleRsvp={onToggleRsvp}
         onEdit={onEdit}
         onDelete={onDelete}
@@ -76,12 +76,12 @@ describe("Events Schema, EventCard & ChatMessageList", () => {
     await user.click(screen.getByRole("button", { name: /interested/i }));
     expect(onToggleRsvp).toHaveBeenCalledWith("ev-1");
 
-    // Re-render as Admin and verify Edit/Delete controls appear
+    // Re-render as event creator or Admin and verify Edit/Delete controls appear
     rerender(
       <EventCard
         event={{ ...SAMPLE_EVENT, is_rsvped: true }}
         index={0}
-        isAdmin
+        canManage
         onToggleRsvp={onToggleRsvp}
         onEdit={onEdit}
         onDelete={onDelete}

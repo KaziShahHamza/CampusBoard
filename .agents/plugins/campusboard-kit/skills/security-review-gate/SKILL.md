@@ -18,7 +18,7 @@ Run this security audit on every feature branch before opening a PR into `main`.
 2. **Authorization (RBAC & IDOR):**
    - Post/comment deletion checks `author_id == current_user.id` OR `current_user.role == 'admin'`.
    - Mark-solved checks `author_id == current_user.id` OR `current_user.role == 'admin'`.
-   - Pinning posts and Creating/Editing/Deleting Events strictly require `current_user.role == 'admin'`.
+   - Pinning posts strictly requires `current_user.role == 'admin'`; editing/deleting Events requires `event.created_by == current_user.id` OR `current_user.role == 'admin'`.
    - Anonymous complaint responses strip `author_id` and author profile fields so identity cannot be inferred from JSON payloads.
 3. **Input Validation & Injection Prevention:**
    - Zero raw string-interpolated SQL; use SQLAlchemy parameterized queries only.

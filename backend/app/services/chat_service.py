@@ -5,6 +5,7 @@ Manages preset campus chat channels, cursor-paginated message history with batch
 sender hydration, and atomic 100-message rolling retention pruning per channel.
 """
 
+import base64
 import uuid
 from datetime import UTC, datetime
 
@@ -37,14 +38,23 @@ def _as_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
-# Encode a message's (created_at, id) pair into an opaque pagination cursor
+# Encode a message's (created_at, id) pair into a URL-safe opaque pagination cursor
 def encode_message_cursor(created_at: datetime, message_id: uuid.UUID) -> str:
-    return f"{_as_utc(created_at).isoformat()}|{message_id}"
+    raw = f"{_as_utc(created_at).isoformat()}|{message_id}".encode()
+    return base64.urlsafe_b64encode(raw).decode("ascii")
 
 
-# Decode and validate an incoming message pagination cursor
+# Decode and validate an incoming URL-safe message pagination cursor
 def decode_message_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
-    parts = cursor.split("|", 1)
+    try:
+        decoded = base64.urlsafe_b64decode(cursor.encode("ascii")).decode("utf-8")
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid pagination cursor encoding.",
+        ) from exc
+
+    parts = decoded.split("|", 1)
     if len(parts) != 2:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

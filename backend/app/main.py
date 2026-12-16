@@ -7,8 +7,11 @@ healthcheck endpoint, and versioned REST routers.
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
+from app.core.rate_limit import limiter
 
 
 # Build and configure the FastAPI application instance
@@ -22,6 +25,10 @@ def create_app() -> FastAPI:
         version="2.0.0",
         description="University community, discussion, complain board, events, and live chat API.",
     )
+
+    # Attach SlowAPI rate limiter state and 429 exception handler
+    application.state.limiter = limiter
+    application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
     # Configure strict CORS policy matching configured frontend origins
     application.add_middleware(

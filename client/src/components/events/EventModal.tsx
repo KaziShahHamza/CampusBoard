@@ -1,5 +1,5 @@
 /**
- * Admin Create / Edit Event Modal Component for CampusBoard.
+ * Create / Edit Event Modal Component for CampusBoard.
  *
  * Matches docs/designs/08-create-event-modal-desktop.png with React Hook Form
  * + Zod validation, date/time pickers, and TanStack Query mutations.
@@ -34,7 +34,7 @@ function splitIsoToLocal(iso: string): { date: string; time: string } {
   };
 }
 
-// Admin-only modal for creating or editing Upcoming Events
+// Modal for creating or editing Upcoming Events (any user creates; creator/admin edits)
 export function EventModal({ open, editingEvent, onClose }: EventModalProps) {
   const queryClient = useQueryClient();
   const isEditing = Boolean(editingEvent);
@@ -133,14 +133,9 @@ export function EventModal({ open, editingEvent, onClose }: EventModalProps) {
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <h2 id="event-modal-title" className="text-lg font-bold text-[#111827]">
-              {isEditing ? "Edit Event" : "Create Event"}
-            </h2>
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-[#D97706]">
-              Admin Only
-            </span>
-          </div>
+          <h2 id="event-modal-title" className="text-lg font-bold text-[#111827]">
+            {isEditing ? "Edit Event" : "Create Event"}
+          </h2>
           <button
             type="button"
             onClick={onClose}

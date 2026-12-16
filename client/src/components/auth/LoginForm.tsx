@@ -15,6 +15,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import {
+  DEMO_LOGIN_PASSWORD,
+  DemoLoginSection,
+  type DemoAccountOption,
+} from "@/components/auth/DemoLoginSection";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { getMyProfile } from "@/lib/api-client";
 import { loginSchema, type LoginFormValues } from "@/lib/schemas/auth";
@@ -36,8 +41,9 @@ function resolveSafeNextPath(nextPath?: string): string {
 // Interactive email + password login form following Figma 01-login designs
 export function LoginForm({ nextPath }: LoginFormProps) {
   const router = useRouter();
-  // Password input visibility toggle state
+  // Password input visibility toggle and active 1-click demo email state
   const [showPassword, setShowPassword] = useState(false);
+  const [activeDemoEmail, setActiveDemoEmail] = useState<string | null>(null);
 
   const {
     register,
@@ -49,13 +55,10 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   });
 
   // Authenticate with Supabase Auth and route based on onboarding status
-  const onSubmit = async (values: LoginFormValues) => {
+  const signInWithCredentials = async (email: string, password: string) => {
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
-      });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
 
       if (error) {
         toast.error(error.message || "Invalid email or password.");
@@ -82,6 +85,23 @@ export function LoginForm({ nextPath }: LoginFormProps) {
     }
   };
 
+  // Handle standard email/password form submission
+  const onSubmit = async (values: LoginFormValues) => {
+    await signInWithCredentials(values.email, values.password);
+  };
+
+  // Handle 1-click Demo Login button selection
+  const handleDemoSignIn = async (account: DemoAccountOption) => {
+    setActiveDemoEmail(account.email);
+    try {
+      await signInWithCredentials(account.email, DEMO_LOGIN_PASSWORD);
+    } finally {
+      setActiveDemoEmail(null);
+    }
+  };
+
+  const isBusy = isSubmitting || Boolean(activeDemoEmail);
+
   return (
     <div>
       <h2 className="text-2xl font-bold text-[#111827]">Welcome back</h2>
@@ -90,7 +110,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       </p>
 
       <div className="mt-6">
-        <GoogleAuthButton disabled={isSubmitting} />
+        <GoogleAuthButton disabled={isBusy} />
       </div>
 
       {/* Divider */}
@@ -160,13 +180,19 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         {/* Submit button */}
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isBusy}
           className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-medium text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           <span>{isSubmitting ? "Signing In..." : "Sign In"}</span>
         </button>
       </form>
+
+      <DemoLoginSection
+        disabled={isBusy}
+        activeEmail={activeDemoEmail}
+        onSelectDemo={handleDemoSignIn}
+      />
 
       <p className="mt-6 text-center text-sm text-[#4B5563]">
         Don&apos;t have an account?{" "}

@@ -63,7 +63,7 @@ export function EventCard({
   const schedule = formatEventSchedule(event.starts_at, event.ends_at);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-xs transition hover:border-gray-300 sm:flex-row">
+    <article className="cb-card-interactive flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-xs hover:border-gray-300 sm:flex-row">
       {/* Left accent date panel */}
       <div
         className={`flex shrink-0 flex-col items-center justify-center bg-gradient-to-br ${gradient} px-5 py-6 text-center text-white sm:w-40`}
@@ -136,7 +136,7 @@ export function EventCard({
           <button
             type="button"
             onClick={() => onToggleRsvp(event.id)}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition active:scale-95 ${
               event.is_rsvped
                 ? "bg-[#2563EB] text-white hover:bg-blue-700"
                 : "border border-[#E5E7EB] bg-white text-[#111827] hover:bg-gray-50"

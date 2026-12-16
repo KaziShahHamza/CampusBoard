@@ -106,14 +106,14 @@ export function EditProfileModal({ open, profile, onClose }: EditProfileModalPro
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="cb-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-profile-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[520px] rounded-xl border border-[#E5E7EB] bg-white shadow-xl"
+        className="cb-modal-enter w-full max-w-[520px] rounded-xl border border-[#E5E7EB] bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">

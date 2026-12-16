@@ -2,8 +2,8 @@
 Supabase JWT Verification and RBAC Authorization Guards.
 
 Validates Bearer access tokens issued by Supabase Auth using PyJWT, enforces
-optional university email domain restrictions, auto-provisions first-login
-profiles, and provides reusable Student/Admin and resource-ownership guards.
+audience and optional university email domain restrictions, safely auto-provisions
+first-login profiles, and provides reusable Student/Admin and ownership guards.
 """
 
 import uuid
@@ -13,6 +13,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -38,7 +39,8 @@ def verify_supabase_jwt(token: str) -> AuthClaims:
             token,
             settings.SUPABASE_JWT_SECRET,
             algorithms=["HS256"],
-            options={"verify_aud": False, "require": ["sub", "exp"]},
+            audience=settings.SUPABASE_JWT_AUDIENCE,
+            options={"require": ["sub", "exp", "aud"]},
         )
     except jwt.ExpiredSignatureError as exc:
         raise HTTPException(
@@ -54,7 +56,7 @@ def verify_supabase_jwt(token: str) -> AuthClaims:
     # Extract and validate UUID subject and email claims
     raw_sub = payload.get("sub")
     email = payload.get("email")
-    if not raw_sub or not email or not isinstance(email, str):
+    if not raw_sub or not email or not isinstance(email, str) or "@" not in email:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token is missing required identity claims.",
@@ -121,9 +123,18 @@ async def get_current_user(
         onboarding_completed=False,
     )
     db.add(profile)
-    await db.commit()
-    await db.refresh(profile)
-    return profile
+    try:
+        await db.commit()
+        await db.refresh(profile)
+        return profile
+    except IntegrityError:
+        # Handle concurrent first-login race condition cleanly
+        await db.rollback()
+        retry_result = await db.execute(select(Profile).where(Profile.id == claims.sub))
+        existing = retry_result.scalar_one_or_none()
+        if existing is not None:
+            return existing
+        raise
 
 
 # FastAPI dependency restricting an endpoint strictly to Admin users

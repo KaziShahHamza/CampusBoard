@@ -8,9 +8,11 @@ privacy (no email leakage and no anonymous complaints exposed).
 
 import uuid
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.models.comment import Comment
 from app.models.post import Post
 from tests.conftest import make_jwt
@@ -153,3 +155,36 @@ async def test_public_profile_not_found(client: AsyncClient) -> None:
         headers={"Authorization": f"Bearer {viewer_token}"},
     )
     assert resp.status_code == 404
+
+
+# Verify avatar_url must match the user's Supabase Storage prefix when configured
+async def test_avatar_url_restricted_to_user_supabase_bucket(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.co")
+    get_settings.cache_clear()
+    try:
+        user_id, token = make_jwt(email="avatar@campus.edu")
+        headers = {"Authorization": f"Bearer {token}"}
+
+        # External URL must be rejected
+        bad_resp = await client.patch(
+            "/api/v1/profiles/me",
+            headers=headers,
+            json={"avatar_url": "https://evil.example.com/tracker.png"},
+        )
+        assert bad_resp.status_code == 422
+
+        # User-scoped Supabase avatars URL must succeed
+        valid_url = f"https://proj.supabase.co/storage/v1/object/public/avatars/{user_id}/me.png"
+        ok_resp = await client.patch(
+            "/api/v1/profiles/me",
+            headers=headers,
+            json={"avatar_url": valid_url},
+        )
+        assert ok_resp.status_code == 200
+        assert ok_resp.json()["avatar_url"] == valid_url
+    finally:
+        monkeypatch.setenv("SUPABASE_URL", "")
+        get_settings.cache_clear()

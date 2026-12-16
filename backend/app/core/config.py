@@ -7,7 +7,11 @@ including database URLs, Supabase JWT secrets, CORS origins, and email domain ru
 
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Default placeholder secret that must never be used in production
+_INSECURE_DEFAULT_JWT_SECRET = "change-me-in-production"
 
 
 # Typed application settings loaded from environment variables and .env file
@@ -30,7 +34,10 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: str = ""
 
     # Supabase JWT secret used to verify HS256 access tokens
-    SUPABASE_JWT_SECRET: str = "change-me-in-production"
+    SUPABASE_JWT_SECRET: str = _INSECURE_DEFAULT_JWT_SECRET
+
+    # Expected JWT audience claim issued by Supabase Auth
+    SUPABASE_JWT_AUDIENCE: str = "authenticated"
 
     # Google Gemini API key for AI content moderation
     GEMINI_API_KEY: str = ""
@@ -57,6 +64,21 @@ class Settings(BaseSettings):
             for domain in self.ALLOWED_EMAIL_DOMAINS.split(",")
             if domain.strip()
         }
+
+    # Enforce strict production JWT secret and disallow wildcard CORS origins
+    @model_validator(mode="after")
+    def validate_security_settings(self) -> "Settings":
+        if "*" in self.cors_origins_list:
+            raise ValueError("Wildcard '*' is not allowed in CORS_ORIGINS with credentials.")
+        if self.ENVIRONMENT.lower() == "production" and (
+            not self.SUPABASE_JWT_SECRET
+            or self.SUPABASE_JWT_SECRET == _INSECURE_DEFAULT_JWT_SECRET
+            or len(self.SUPABASE_JWT_SECRET) < 32
+        ):
+            raise ValueError(
+                "SUPABASE_JWT_SECRET must be a strong secret (>=32 chars) in production."
+            )
+        return self
 
 
 # Cached singleton accessor for application settings

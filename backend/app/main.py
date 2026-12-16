@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
@@ -27,9 +28,10 @@ def create_app() -> FastAPI:
         description="University community, discussion, complain board, events, and live chat API.",
     )
 
-    # Attach SlowAPI rate limiter state and 429 exception handler
+    # Attach SlowAPI rate limiter state, middleware, and 429 exception handler
     application.state.limiter = limiter
     application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+    application.add_middleware(SlowAPIMiddleware)
 
     # Configure strict CORS policy matching configured frontend origins
     application.add_middleware(

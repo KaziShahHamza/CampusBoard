@@ -57,7 +57,7 @@ class ProfileResponse(BaseModel):
 
 # Validated payload for updating the authenticated user's own profile
 class ProfileUpdateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
     department: str | None = Field(default=None, min_length=2, max_length=80)

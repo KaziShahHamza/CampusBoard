@@ -12,7 +12,7 @@ import pytest
 from fastapi import HTTPException
 from httpx import AsyncClient
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.security import ensure_owner_or_admin, require_admin, verify_supabase_jwt
 from app.models.profile import Profile
 from tests.conftest import make_jwt
@@ -93,3 +93,22 @@ def test_ensure_owner_or_admin_guard() -> None:
     with pytest.raises(HTTPException) as exc_info:
         ensure_owner_or_admin(owner_id, other)
     assert exc_info.value.status_code == 403
+
+
+# Verify tokens with an invalid audience claim are rejected with HTTP 401
+async def test_wrong_jwt_audience_returns_401(client: AsyncClient) -> None:
+    _, wrong_aud_token = make_jwt(audience="anon")
+    response = await client.get(
+        "/api/v1/profiles/me",
+        headers={"Authorization": f"Bearer {wrong_aud_token}"},
+    )
+    assert response.status_code == 401
+
+
+# Verify production settings reject weak JWT secrets and wildcard CORS origins
+def test_settings_security_validators() -> None:
+    with pytest.raises(ValueError, match="SUPABASE_JWT_SECRET"):
+        Settings(ENVIRONMENT="production", SUPABASE_JWT_SECRET="short")
+
+    with pytest.raises(ValueError, match="CORS_ORIGINS"):
+        Settings(ENVIRONMENT="development", CORS_ORIGINS="*")

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.core.security import get_current_user
@@ -51,9 +52,20 @@ async def update_my_profile(
     # Validate non-empty full_name when explicitly provided
     if "full_name" in updates and not updates["full_name"]:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Full name cannot be empty.",
         )
+
+    # Restrict avatar_url to the user's own Supabase Storage folder when configured
+    avatar_url = updates.get("avatar_url")
+    supabase_url = get_settings().SUPABASE_URL.rstrip("/")
+    if avatar_url and supabase_url:
+        expected_prefix = f"{supabase_url}/storage/v1/object/public/avatars/{current_user.id}/"
+        if ".." in avatar_url or not avatar_url.startswith(expected_prefix):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Avatar URL must point to your own Supabase Storage avatars folder.",
+            )
 
     for field_name, field_value in updates.items():
         setattr(current_user, field_name, field_value)
@@ -61,7 +73,7 @@ async def update_my_profile(
     # Enforce that onboarding cannot be marked complete without a department
     if current_user.onboarding_completed and not current_user.department:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Department is required to complete onboarding.",
         )
 

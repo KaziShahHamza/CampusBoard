@@ -35,12 +35,14 @@ def make_jwt(
     full_name: str | None = "Test Student",
     expires_delta: timedelta = timedelta(hours=1),
     secret: str = TEST_JWT_SECRET,
+    audience: str = "authenticated",
 ) -> tuple[uuid.UUID, str]:
     uid = user_id or uuid.uuid4()
     now = datetime.now(UTC)
     payload: dict[str, object] = {
         "sub": str(uid),
         "email": email,
+        "aud": audience,
         "iat": int(now.timestamp()),
         "exp": int((now + expires_delta).timestamp()),
         "user_metadata": {"full_name": full_name} if full_name else {},

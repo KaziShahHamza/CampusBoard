@@ -13,7 +13,8 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
-from app.routers import comments, events, posts, profiles
+from app.realtime.socket_server import build_socketio_asgi_app, create_socketio_server
+from app.routers import chat, comments, events, posts, profiles
 
 
 # Build and configure the FastAPI application instance
@@ -52,6 +53,12 @@ def create_app() -> FastAPI:
     application.include_router(posts.router, prefix=settings.API_V1_PREFIX)
     application.include_router(comments.router, prefix=settings.API_V1_PREFIX)
     application.include_router(events.router, prefix=settings.API_V1_PREFIX)
+    application.include_router(chat.router, prefix=settings.API_V1_PREFIX)
+
+    # Mount python-socketio ASGI server with JWT handshake auth and strict CORS
+    sio = create_socketio_server(cors_origins=settings.cors_origins_list)
+    application.state.sio = sio
+    application.mount("/socket.io", build_socketio_asgi_app(sio))
 
     return application
 

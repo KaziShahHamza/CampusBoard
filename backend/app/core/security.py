@@ -103,11 +103,8 @@ def get_current_claims(
     return verify_supabase_jwt(credentials.credentials)
 
 
-# FastAPI dependency loading or auto-provisioning the authenticated user's Profile
-async def get_current_user(
-    claims: AuthClaims = Depends(get_current_claims),
-    db: AsyncSession = Depends(get_db),
-) -> Profile:
+# Load an existing Profile by verified claims or safely auto-provision on first login
+async def load_or_provision_profile(claims: AuthClaims, db: AsyncSession) -> Profile:
     result = await db.execute(select(Profile).where(Profile.id == claims.sub))
     profile = result.scalar_one_or_none()
     if profile is not None:
@@ -135,6 +132,14 @@ async def get_current_user(
         if existing is not None:
             return existing
         raise
+
+
+# FastAPI dependency loading or auto-provisioning the authenticated user's Profile
+async def get_current_user(
+    claims: AuthClaims = Depends(get_current_claims),
+    db: AsyncSession = Depends(get_db),
+) -> Profile:
+    return await load_or_provision_profile(claims, db)
 
 
 # FastAPI dependency restricting an endpoint strictly to Admin users

@@ -31,8 +31,8 @@ This document defines mandatory engineering, Git, security, and quality rules fo
 ## 4. Product Scope & Domain Rules
 - **Single campus-wide Facebook Group layout** with views for: **Feed**, **Complain Board**, **Upcoming Events**, **Live Chat**, and **Profiles** (NO Request Board, NO Members page).
 - **Roles:** `student` and `admin`.
-  - Students: create/delete own posts, mark own posts solved, comment/reply (1-level nested), upvote/downvote, chat, update own profile & avatar.
-  - Admins: all student permissions + create/manage Upcoming Events, pin announcements, moderate/delete any post, mark any complaint solved.
+  - Students: create/delete own posts, mark own posts solved, create/edit/delete own Upcoming Events, comment/reply (1-level nested), upvote/downvote, chat, update own profile & avatar.
+  - Admins: all student permissions + edit/delete any Upcoming Event, pin announcements, moderate/delete any post, mark any complaint solved.
 - **Posts:** Title + Body text only (no post image uploads). Optional anonymous toggle on Complaints.
 - **Supabase Storage:** Used exclusively for user profile pictures (`avatars` bucket).
 - **Live Chat (Socket.IO):** Preset channels (`#general`, `#academics`, `#campus-life`, `#help`), persisted in PostgreSQL, **strictly keeping only the last 100 messages per channel** (older messages deleted automatically).

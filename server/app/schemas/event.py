@@ -1,7 +1,7 @@
 """
 Upcoming Events and RSVP Pydantic v2 Request and Response Schemas.
 
-Defines strictly validated input payloads for admin event creation/editing and
+Defines strictly validated input payloads for campus event creation/editing and
 typed response models for event listings and student RSVP toggles.
 """
 
@@ -22,7 +22,7 @@ def _normalize_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
-# Validated payload for creating a campus event (Admin Only)
+# Validated payload for creating a campus event (any authenticated user)
 class EventCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -47,7 +47,7 @@ class EventCreateRequest(BaseModel):
         return self
 
 
-# Validated partial-update payload for editing a campus event (Admin Only)
+# Validated partial-update payload for editing a campus event (Creator or Admin)
 class EventUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

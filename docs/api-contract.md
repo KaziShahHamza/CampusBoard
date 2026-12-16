@@ -37,9 +37,9 @@ When `post.is_anonymous == True`, the API returns `author: null`, `author_displa
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/events` | Required | List events (`?scope=upcoming|past&page=&limit=`) |
-| `POST` | `/events` | **Admin Only** | Create upcoming event |
-| `PATCH` | `/events/{event_id}` | **Admin Only** | Update event |
-| `DELETE` | `/events/{event_id}` | **Admin Only** | Delete event |
+| `POST` | `/events` | Required | Create upcoming event (any authenticated user; no moderation) |
+| `PATCH` | `/events/{event_id}` | Creator or Admin | Update event |
+| `DELETE` | `/events/{event_id}` | Creator or Admin | Delete event |
 | `POST` | `/events/{event_id}/rsvp` | Required | Toggle interested/going RSVP for current user |
 
 ## 5. Chat History REST (`/api/v1/chat`)

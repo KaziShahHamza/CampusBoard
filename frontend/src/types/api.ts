@@ -164,6 +164,81 @@ export interface EventRsvpResponse {
   is_rsvped: boolean;
 }
 
+// Payload for creating a campus event (Admin Only)
+export interface EventCreatePayload {
+  title: string;
+  description: string;
+  location: string;
+  organizer: string;
+  starts_at: string;
+  ends_at?: string | null;
+}
+
+// Partial update payload for editing a campus event (Admin Only)
+export type EventUpdatePayload = Partial<EventCreatePayload>;
+
+// Preset chat channel metadata returned by GET /api/v1/chat/channels
+export interface ChatChannelItem {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+}
+
+// Serialized chat message shared between REST history and Socket.IO broadcasts
+export interface ChatMessageItem {
+  id: string;
+  channel_slug: string;
+  content: string;
+  created_at: string;
+  sender: AuthorSummary | null;
+}
+
+// Cursor-paginated chat message history response
+export interface ChatMessagesPage {
+  channel_slug: string;
+  items: ChatMessageItem[];
+  next_cursor: string | null;
+  has_more: boolean;
+}
+
+// Lightweight post summary embedded in public/personal profile views
+export interface ProfilePostSummary {
+  id: string;
+  board_type: BoardType;
+  title: string;
+  category: PostCategory;
+  department: string;
+  is_solved: boolean;
+  is_pinned: boolean;
+  vote_score: number;
+  comment_count: number;
+  created_at: string;
+}
+
+// Lightweight comment summary embedded in public/personal profile views
+export interface ProfileCommentSummary {
+  id: string;
+  post_id: string;
+  parent_id: string | null;
+  body: string;
+  created_at: string;
+}
+
+// Public student profile returned by GET /api/v1/profiles/{userId}
+export interface PublicProfile {
+  id: string;
+  full_name: string;
+  department: string | null;
+  batch: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  role: UserRole;
+  created_at: string;
+  posts: ProfilePostSummary[];
+  comments: ProfileCommentSummary[];
+}
+
 // Structured API error response from FastAPI (including MODERATION_BLOCKED)
 export interface ApiErrorBody {
   detail?: string | { detail?: string; code?: string };

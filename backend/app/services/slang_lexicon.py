@@ -19,6 +19,8 @@ ENGLISH_EXACT_SLANG: frozenset[str] = frozenset(
         "phuck",
         "shit",
         "shyt",
+        "shitty",
+        "shitting",
         "bullshit",
         "bitch",
         "biatch",
@@ -48,12 +50,12 @@ ENGLISH_EXACT_SLANG: frozenset[str] = frozenset(
 
 # Unambiguous English compound stems safe to match inside glued words
 ENGLISH_COMPOUND_STEMS: tuple[str, ...] = (
+    "fuck",
+    "bitch",
     "motherfuck",
     "bullshit",
     "asshole",
     "dickhead",
-    "fuckoff",
-    "fuckyou",
 )
 
 # Single-word Romanized Bangla (Banglish) slangs matched on word boundaries

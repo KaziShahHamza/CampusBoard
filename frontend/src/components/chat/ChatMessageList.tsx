@@ -37,7 +37,7 @@ export function ChatMessageList({
 
   // Scroll smoothly to the newest message whenever the list updates
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [messages.length]);
 
   if (isLoading) {

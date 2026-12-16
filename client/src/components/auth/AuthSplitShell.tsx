@@ -45,7 +45,7 @@ export function AuthSplitShell({
   children,
 }: AuthSplitShellProps) {
   return (
-    <div className="min-h-screen bg-[#F3F4F6] lg:grid lg:grid-cols-[45%_55%]">
+    <div className="min-h-screen bg-[#F3F4F6] transition-colors duration-200 lg:grid lg:grid-cols-[45%_55%] dark:bg-slate-950">
       {/* Desktop left brand column / mobile top hero banner */}
       <aside className="relative overflow-hidden bg-[#2563EB] px-6 pb-16 pt-8 text-white lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-12">
         {/* Decorative subtle translucent rings matching Figma background */}

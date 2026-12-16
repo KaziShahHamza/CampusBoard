@@ -67,7 +67,7 @@ export function DemoLoginSection({
   onSelectDemo,
 }: DemoLoginSectionProps) {
   return (
-    <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
+    <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
       <div className="mb-2.5 flex items-center justify-between">
         <span className="text-xs font-semibold text-[#111827]">Quick Demo Login</span>
         <span className="text-[11px] text-[#6B7280]">1-click campus preview</span>

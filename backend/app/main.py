@@ -1,0 +1,44 @@
+"""
+FastAPI Application Entrypoint for CampusBoard.
+
+Creates and configures the FastAPI application instance, CORS middleware,
+healthcheck endpoint, and versioned REST routers.
+"""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import get_settings
+
+
+# Build and configure the FastAPI application instance
+def create_app() -> FastAPI:
+    # Load validated environment settings
+    settings = get_settings()
+
+    # Initialize FastAPI app with metadata
+    application = FastAPI(
+        title="CampusBoard API",
+        version="2.0.0",
+        description="University community, discussion, complain board, events, and live chat API.",
+    )
+
+    # Configure strict CORS policy matching configured frontend origins
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    # Lightweight healthcheck endpoint for Render and monitoring
+    @application.get("/health", tags=["Health"])
+    async def health_check() -> dict[str, str]:
+        return {"status": "ok", "environment": settings.ENVIRONMENT}
+
+    return application
+
+
+# Default ASGI application instance for Uvicorn
+app = create_app()

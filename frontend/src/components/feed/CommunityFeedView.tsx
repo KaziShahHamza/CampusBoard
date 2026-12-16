@@ -13,6 +13,7 @@ import { AlertCircle, ChevronLeft, ChevronRight, PenSquare, Plus } from "lucide-
 import { useState } from "react";
 import { toast } from "sonner";
 import { getInitials } from "@/components/auth/AvatarPicker";
+import { CreatePostModal } from "@/components/feed/CreatePostModal";
 import { FeedFilterBar, type FeedFilters } from "@/components/feed/FeedFilterBar";
 import { PostCard } from "@/components/feed/PostCard";
 import { GroupShell } from "@/components/shell/GroupShell";
@@ -302,12 +303,21 @@ export function CommunityFeedView({ mode, renderCreateModal }: CommunityFeedView
         )}
       </div>
 
-      {renderCreateModal?.({
-        open: composerOpen,
-        defaultBoard: composerBoard,
-        defaultDepartment: profile?.department || "CSE",
-        onClose: () => setComposerOpen(false),
-      })}
+      {renderCreateModal ? (
+        renderCreateModal({
+          open: composerOpen,
+          defaultBoard: composerBoard,
+          defaultDepartment: profile?.department || "CSE",
+          onClose: () => setComposerOpen(false),
+        })
+      ) : (
+        <CreatePostModal
+          open={composerOpen}
+          defaultBoard={composerBoard}
+          defaultDepartment={profile?.department || "CSE"}
+          onClose={() => setComposerOpen(false)}
+        />
+      )}
     </GroupShell>
   );
 }

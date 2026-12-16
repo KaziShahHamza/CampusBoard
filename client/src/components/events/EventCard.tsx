@@ -2,7 +2,7 @@
  * Upcoming Event Card Component for CampusBoard (/events).
  *
  * Matches docs/designs/08-events-desktop.png with a decorative date/organizer
- * gradient panel, event metadata, live RSVP toggle, and Admin edit/delete controls.
+ * gradient panel, event metadata, live RSVP toggle, and creator/admin controls.
  */
 
 "use client";
@@ -14,7 +14,7 @@ import type { EventItem } from "@/types/api";
 interface EventCardProps {
   event: EventItem;
   index: number;
-  isAdmin: boolean;
+  canManage: boolean;
   onToggleRsvp: (eventId: string) => void;
   onEdit: (event: EventItem) => void;
   onDelete: (eventId: string) => void;
@@ -50,11 +50,11 @@ function formatEventSchedule(startsAt: string, endsAt: string | null) {
   };
 }
 
-// Event card displaying schedule, venue, RSVP button, and Admin management actions
+// Event card displaying schedule, venue, RSVP button, and creator/admin actions
 export function EventCard({
   event,
   index,
-  isAdmin,
+  canManage,
   onToggleRsvp,
   onEdit,
   onDelete,
@@ -87,7 +87,7 @@ export function EventCard({
               <span className="text-xs font-medium text-[#6B7280]">{event.organizer}</span>
             </div>
 
-            {isAdmin && (
+            {canManage && (
               <div className="flex items-center gap-1">
                 <button
                   type="button"

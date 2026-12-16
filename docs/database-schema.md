@@ -1,4 +1,4 @@
-# CampusBoard (v2) — Database Schema
+# CampusBoard — Database Schema
 
 CampusBoard uses **Supabase PostgreSQL** managed via **SQLAlchemy 2.0 (async)** and **Alembic** migrations. User UUIDs in `profiles.id` mirror `auth.users.id` from Supabase Auth.
 

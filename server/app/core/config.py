@@ -29,9 +29,13 @@ class Settings(BaseSettings):
     # Async SQLAlchemy database connection URL
     DATABASE_URL: str = "sqlite+aiosqlite:///./campusboard_dev.db"
 
-    # Supabase project URL and public anon key
+    # Supabase project URL, public anon key, and optional service role key (for seeding)
     SUPABASE_URL: str = ""
     SUPABASE_ANON_KEY: str = ""
+    SUPABASE_SERVICE_ROLE_KEY: str = ""
+
+    # Whether to auto-seed demo accounts and sample data on deploy
+    SEED_DEMO_DATA: bool = False
 
     # Supabase JWT secret used to verify HS256 access tokens
     SUPABASE_JWT_SECRET: str = _INSECURE_DEFAULT_JWT_SECRET

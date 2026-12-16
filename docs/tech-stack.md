@@ -1,4 +1,4 @@
-# CampusBoard (v2) — Tech Stack Inventory
+# CampusBoard — Tech Stack Inventory
 
 CampusBoard uses **25 core technologies and libraries** across 6 layers (Frontend, Backend, Database/Auth/Storage, AI Moderation, Testing/Quality, and Deployment).
 

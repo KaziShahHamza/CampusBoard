@@ -14,14 +14,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check if backend exists
+      - name: Check if server exists
         id: check_backend
         run: |
-          if [ -f "backend/pyproject.toml" ]; then
+          if [ -f "server/pyproject.toml" ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "Backend not scaffolded yet — skipping backend checks."
+            echo "Server not scaffolded yet — skipping server checks."
           fi
 
       - name: Set up Python 3.12
@@ -31,23 +31,23 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Install backend dependencies
+      - name: Install server dependencies
         if: steps.check_backend.outputs.exists == 'true'
-        working-directory: backend
+        working-directory: server
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
       - name: Run Ruff lint & format check
         if: steps.check_backend.outputs.exists == 'true'
-        working-directory: backend
+        working-directory: server
         run: |
           ruff check .
           ruff format --check .
 
       - name: Run Pytest suite
         if: steps.check_backend.outputs.exists == 'true'
-        working-directory: backend
+        working-directory: server
         env:
           ENVIRONMENT: test
           SUPABASE_JWT_SECRET: test-jwt-secret-key-for-ci-only

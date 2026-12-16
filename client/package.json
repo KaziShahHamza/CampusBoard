@@ -1,5 +1,5 @@
 {
-  "name": "campusboard-frontend",
+  "name": "campusboard-client",
   "version": "0.1.0",
   "private": true,
   "scripts": {

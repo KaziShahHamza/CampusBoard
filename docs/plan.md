@@ -1,4 +1,4 @@
-# CampusBoard (v2) — Phase & Commit Plan
+# CampusBoard — Phase & Commit Plan
 
 Every phase is developed on its own feature branch (never directly on `main`) in small, atomic commits. Each phase ends with **Automated Tests + Code Review Gate + Security Review Gate** before opening a GitHub Pull Request into `main`.
 
@@ -91,3 +91,37 @@ Every phase is developed on its own feature branch (never directly on `main`) in
   4. `test(e2e): add Playwright end-to-end tests for auth, posting, complaints, events, and chat`
   5. `chore(deploy): add Render config (render.yaml), Vercel settings, and deployment runbook`
 - **Gate:** Full backend `pytest` + frontend `vitest` + Playwright E2E + Final Code & Security Review → PR into `main`.
+
+---
+
+## Phase 8: Client/Server Rename, Open Events & 4 Demo Accounts Seed
+- **Branch:** `feat/phase-8-rename-events-seed`
+- **Decisions Locked:**
+  - Rename `frontend/` → `client/` and `backend/` → `server/` across the repository, GitHub Actions CI workflows, `render.yaml`, `AGENTS.md`, and `docs/`.
+  - **Open Event Creation:** Any authenticated student can create events (no moderation required); only the event creator (`created_by == current_user.id`) or an `admin` can edit or delete an event.
+  - **4 Demo Accounts & Seed Data:** Idempotent server seed script provisioning **1 Admin + 3 Students (CSE, EEE, BBA)** in Supabase Auth + PostgreSQL along with rich demo posts, complaints (including anonymous), nested comments, votes, upcoming/past events, RSVPs, and chat messages, plus **1-click Demo Login buttons** on `/login`.
+- **Commits:**
+  1. `chore(repo): rename frontend/ to client/ and backend/ to server/ across repo, CI, render.yaml, and docs`
+  2. `feat(server): allow any authenticated user to create events and enforce creator-or-admin edit/delete`
+  3. `feat(server): add idempotent seed script for 4 demo accounts (1 admin, 3 students) and campus demo data`
+  4. `feat(client): add 1-click Demo Login buttons on /login and update Events UI for creator/admin permissions`
+  5. `test(full): update server and client tests for open event creation, creator RBAC, and demo login`
+- **Gate:** `pytest` + `ruff check` + `ruff format --check` + `tsc --noEmit` + `vitest` + `next build` + Code Review + Security Review → PR into `main` → tag `v0.8.0` on merge.
+
+---
+
+## Phase 9: App Icon, Dark Mode, UI Micro-Interactions & README Showcase
+- **Branch:** `feat/phase-9-dark-mode-polish`
+- **Decisions Locked:**
+  - **App Icon:** Custom CampusBoard SVG brand icon (`#2563EB` rounded square with crisp white graduation cap) as Next.js `client/src/app/icon.svg` favicon, Apple touch icon, web manifest, and shared `BrandLogo` component.
+  - **Dark Mode:** Class-based Light / Dark / System theme (defaulting to system preference, persisted in `localStorage`, with a zero-flash inline theme script in `layout.tsx`) and a Sun/Moon toggle button in `TopNavbar` and Auth pages.
+  - **UI Polish & Minimal Motions:** Pure Tailwind CSS transitions and custom CSS keyframes (subtle card lift/shadow on hover, tactile button press scale, smooth modal fade/zoom, tab transitions, skeleton shimmer, and `prefers-reduced-motion` support) with zero extra JS bundle weight.
+  - **README Visual Showcase & Figma Link:** Update `README.md` with a curated set of high-resolution, clearly legible PNG screenshots of the finished app (e.g., Campus Feed, Complain Board / Dark Mode, Upcoming Events, Live Chat) stored in `docs/screenshots/` so visitors can easily see the UI at a glance, and link the official Figma design file (`https://www.figma.com/design/sPRXUQUE1JFRa4xVzCDVHk/CampusBoard?node-id=0-1&t=Nx5aWrEOSODgDQNI-1`).
+- **Commits:**
+  1. `feat(client): add custom CampusBoard SVG app icon, web manifest, and shared BrandLogo component`
+  2. `feat(client): implement class-based Light/Dark/System theme provider, no-flash script, and navbar toggle`
+  3. `feat(client): apply dark mode palette across Auth, Shell, Feed, Complaints, Detail, Events, Chat, and Profile`
+  4. `feat(client): add hover effects, subtle transitions, modal/card micro-motions, and reduced-motion support`
+  5. `test(client): add Vitest tests for theme toggle persistence and updated UI interactions`
+  6. `docs: update README with high-res app PNG screenshots and Figma design link`
+- **Gate:** `tsc --noEmit` + `vitest` + `next build` + Code Review + Security Review → PR into `main` → tag `v1.0.0` on merge.

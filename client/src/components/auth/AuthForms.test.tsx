@@ -92,6 +92,27 @@ describe("CampusBoard Auth Forms", () => {
     });
   });
 
+  // Verify 1-click Demo Login buttons render all 4 demo accounts and sign in directly
+  it("signs in via 1-click Demo Login button and routes to feed", async () => {
+    const user = userEvent.setup();
+    mockSignInWithPassword.mockResolvedValue({ error: null });
+    mockGetMyProfile.mockResolvedValue({ id: "demo-cse", onboarding_completed: true });
+
+    render(<LoginForm />);
+
+    expect(screen.getByText("Quick Demo Login")).toBeInTheDocument();
+    const cseBtn = screen.getByRole("button", { name: /demo login as cse student/i });
+    await user.click(cseBtn);
+
+    await waitFor(() => {
+      expect(mockSignInWithPassword).toHaveBeenCalledWith({
+        email: "rafi.cse@campusboard.edu",
+        password: "CampusBoard@2026",
+      });
+      expect(mockPush).toHaveBeenCalledWith("/");
+    });
+  });
+
   // Verify RegisterForm maps Department + Batch and rejects mismatched passwords
   it("validates password confirmation and submits RegisterForm with batch metadata", async () => {
     const user = userEvent.setup();

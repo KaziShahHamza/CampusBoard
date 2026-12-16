@@ -1,4 +1,4 @@
-# CampusBoard (v2) — System Architecture
+# CampusBoard — System Architecture
 
 ## 1. High-Level Overview
 CampusBoard uses a clean **monorepo** structure with a Next.js App Router frontend deployed on **Vercel**, a FastAPI + `python-socketio` ASGI backend deployed on **Render**, and **Supabase** providing managed PostgreSQL, Authentication (Email/Password + Google OAuth), and Storage (profile avatars only).
@@ -26,7 +26,7 @@ CampusBoard/
 │   └── plugins/campusboard-kit/
 │       ├── plugin.json
 │       └── skills/
-├── frontend/                         # Next.js (App Router, TypeScript, Tailwind)
+├── client/                           # Next.js (App Router, TypeScript, Tailwind)
 │   ├── src/
 │   │   ├── app/                      # Route groups: (auth), (group), onboarding
 │   │   ├── components/               # UI components (max 350 lines each)
@@ -35,7 +35,7 @@ CampusBoard/
 │   │   └── types/                    # Shared TypeScript interfaces
 │   ├── tests/                        # Vitest unit & Playwright E2E tests
 │   └── package.json
-└── backend/                          # Python 3.12 + FastAPI + python-socketio
+└── server/                           # Python 3.12 + FastAPI + python-socketio
     ├── app/
     │   ├── core/                     # Config, security (JWT), rate limiting, DB
     │   ├── models/                   # SQLAlchemy 2.0 async ORM models
@@ -61,7 +61,7 @@ CampusBoard/
 
 ## 4. Dual-Layer Content Moderation Pipeline
 Every post (title + body), comment, and chat message passes through `ModerationService` **before** saving to PostgreSQL or broadcasting via Socket.IO:
-1. **Layer 1 — Custom English + Bangla/Banglish Slang Detector (`backend/app/services/slang_filter.py`):**
+1. **Layer 1 — Custom English + Bangla/Banglish Slang Detector (`server/app/services/slang_filter.py`):**
    - Normalizes Unicode, strips zero-width chars, collapses repeated letters (`f***`, `b0k@`, `sh@la`, `m@g1`), maps leetspeak (`@->a`, `0->o`, `1->i`, `3->e`, `$->s`), and detects English profanity, Bengali Unicode script (`বাংলা`), and phonetic Banglish slang variations.
    - Blocks obvious slurs/profanity immediately in `<1ms` with zero API cost.
 2. **Layer 2 — Google Gemini API (`google-genai`):**
@@ -69,7 +69,7 @@ Every post (title + body), comment, and chat message passes through `ModerationS
    - **Graceful Fallback:** If Gemini times out or hits rate limits, the pipeline logs a warning and falls back to Layer 1 so CampusBoard never goes down.
 
 ## 5. Real-Time Chat Architecture (Socket.IO)
-- `python-socketio` (`AsyncServer`, `asgi_app`) is mounted alongside FastAPI in `backend/app/main.py` so a single Render web service serves both HTTP and WebSockets.
+- `python-socketio` (`AsyncServer`, `asgi_app`) is mounted alongside FastAPI in `server/app/main.py` so a single Render web service serves both HTTP and WebSockets.
 - Clients authenticate on handshake using the Supabase JWT (`auth: { token }`).
 - Users join preset channels (`#general`, `#academics`, `#campus-life`, `#help`).
 - **100-Message Rolling Retention:** Whenever a message is inserted into a channel, a single atomic SQL cleanup deletes any messages beyond the newest 100 rows for that channel.

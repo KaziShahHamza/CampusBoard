@@ -1,8 +1,9 @@
 """
 Upcoming Events and Student RSVP REST Router for CampusBoard.
 
-Provides authenticated event listing (upcoming/past), strictly Admin-only event
-creation/update/deletion, and student RSVP toggling with exact count syncing.
+Provides authenticated event listing (upcoming/past), open event creation for
+any authenticated user, creator-or-admin event update/deletion, and student
+RSVP toggling with exact count syncing.
 """
 
 import math
@@ -15,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.rate_limit import limiter
-from app.core.security import get_current_user, require_admin
+from app.core.security import get_current_user
 from app.models.event import Event, EventRsvp
 from app.models.profile import Profile
 from app.schemas.event import (
@@ -119,17 +120,26 @@ async def list_events(
     )
 
 
-# Create a new upcoming campus event (Admin Only)
+# Ensure only the event creator or an admin can edit or delete an event
+def _ensure_can_manage_event(event: Event, current_user: Profile) -> None:
+    if event.created_by != current_user.id and current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the event creator or an admin can manage this event.",
+        )
+
+
+# Create a new upcoming campus event (any authenticated user, no moderation)
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("20/minute")
 async def create_event(
     request: Request,
     payload: EventCreateRequest,
-    admin_user: Profile = Depends(require_admin),
+    current_user: Profile = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> EventResponse:
     event = Event(
-        created_by=admin_user.id,
+        created_by=current_user.id,
         title=payload.title,
         description=payload.description,
         location=payload.location,
@@ -143,15 +153,16 @@ async def create_event(
     return _to_event_response(event, is_rsvped=False)
 
 
-# Update an existing campus event's details (Admin Only)
+# Update an existing campus event's details (Creator or Admin)
 @router.patch("/{event_id}", response_model=EventResponse)
 async def update_event(
     event_id: uuid.UUID,
     payload: EventUpdateRequest,
-    admin_user: Profile = Depends(require_admin),
+    current_user: Profile = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> EventResponse:
     event = await _get_event_or_404(db, event_id)
+    _ensure_can_manage_event(event, current_user)
     updates = payload.model_dump(exclude_unset=True)
 
     # Validate effective start/end time ordering across partial updates
@@ -174,24 +185,25 @@ async def update_event(
     await db.commit()
     await db.refresh(event)
 
-    # Check whether the admin caller has RSVPed to this event
+    # Check whether the caller has RSVPed to this event
     rsvp_row = await db.execute(
         select(EventRsvp.event_id).where(
             EventRsvp.event_id == event.id,
-            EventRsvp.user_id == admin_user.id,
+            EventRsvp.user_id == current_user.id,
         )
     )
     return _to_event_response(event, is_rsvped=rsvp_row.scalar_one_or_none() is not None)
 
 
-# Delete a campus event (Admin Only)
+# Delete a campus event (Creator or Admin)
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_event(
     event_id: uuid.UUID,
-    _: Profile = Depends(require_admin),
+    current_user: Profile = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     event = await _get_event_or_404(db, event_id)
+    _ensure_can_manage_event(event, current_user)
     await db.delete(event)
     await db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

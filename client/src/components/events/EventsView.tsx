@@ -1,8 +1,9 @@
 /**
  * Upcoming Events Workspace View (/events) for CampusBoard.
  *
- * Renders the GroupHeaderTabs, Upcoming/Past filter bar, Admin-only Create
- * Event button, 2-column event grid, and RSVP/CRUD mutations.
+ * Renders the GroupHeaderTabs, Upcoming/Past filter bar, open Create Event
+ * button for any authenticated user, 2-column event grid, and creator/admin
+ * edit/delete + RSVP mutations.
  */
 
 "use client";
@@ -104,23 +105,18 @@ export function EventsView() {
             ))}
           </div>
 
-          {isAdmin && (
-            <div className="flex items-center gap-2.5">
-              <span className="hidden rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-[#D97706] sm:inline">
-                Admin Only
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingEvent(null);
-                  setModalOpen(true);
-                }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white transition hover:bg-blue-700"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Create Event</span>
-              </button>
-            </div>
+          {profile && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingEvent(null);
+                setModalOpen(true);
+              }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white transition hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Create Event</span>
+            </button>
           )}
         </div>
 
@@ -141,7 +137,7 @@ export function EventsView() {
                 key={event.id}
                 event={event}
                 index={idx}
-                isAdmin={isAdmin}
+                canManage={isAdmin || Boolean(profile?.id && event.created_by === profile.id)}
                 onToggleRsvp={(id) => rsvpMutation.mutate(id)}
                 onEdit={(ev) => {
                   setEditingEvent(ev);

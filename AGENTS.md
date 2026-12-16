@@ -10,6 +10,7 @@ This document defines mandatory engineering, Git, security, and quality rules fo
   1. **Automated Tests** (backend `pytest` + `ruff`; frontend `tsc` + `vitest` + Playwright where applicable)
   2. **Code Review Gate** (`code-reviewer` subagent / `code-review-gate` skill)
   3. **Security Review Gate** (`security-reviewer` subagent / `security-review-gate` skill)
+- Always open a GitHub PR for the user to merge once all GitHub Actions workflows (`repo-guard.yml`, `backend-ci.yml`, `frontend-ci.yml`) report green checks.
 
 ## 2. Code Style & File Limits (STRICT)
 - **Max 350 lines per file:** No source file (`.ts`, `.tsx`, `.py`, `.css`, `.sql`) may exceed **350 lines of code**. Split components, hooks, services, routers, and schemas cleanly before approaching 300 lines.
@@ -28,7 +29,7 @@ This document defines mandatory engineering, Git, security, and quality rules fo
   - Keep interactive components accessible (semantic HTML, keyboard focus, ARIA labels).
 
 ## 4. Product Scope & Domain Rules
-- **Single campus-wide Facebook Group layout** with views for: **Feed**, **Complain Board**, **Upcoming Events**, **Live Chat**, **Members**, and **Profiles** (NO Request Board).
+- **Single campus-wide Facebook Group layout** with views for: **Feed**, **Complain Board**, **Upcoming Events**, **Live Chat**, and **Profiles** (NO Request Board, NO Members page).
 - **Roles:** `student` and `admin`.
   - Students: create/delete own posts, mark own posts solved, comment/reply (1-level nested), upvote/downvote, chat, update own profile & avatar.
   - Admins: all student permissions + create/manage Upcoming Events, pin announcements, moderate/delete any post, mark any complaint solved.

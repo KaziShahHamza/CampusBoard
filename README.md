@@ -1,24 +1,23 @@
 # CampusBoard (v2)
 
-A full-stack university discussion, issue-reporting, and community platform where students can:
-- **Authentication:** Register/login with email/password or **Login with Google** (Supabase Auth).
-- **User Profiles:**
-  - Personal profile page showing the user's own posts, comments, department, full name, and **profile picture upload** (stored in Supabase Storage).
-  - Clicking a user's name or profile picture on posts/comments opens their public profile info (full name, department, profile pic, etc.).
-- **Home Feed & Posts:**
-  - Create, upvote/downvote, mark as solved, **delete own posts**, and comment.
-  - **Pagination & Filtering** on the home feed (filter by problem type, department, time, etc.).
-- **Dedicated Boards:** Complain Board, Request Board, and **Upcoming Events** section.
-- **Real-Time Chat:** Live student chat using **Socket.IO**.
-- **AI Moderation:** All posts, comments, and chat messages are checked for slang/inappropriate language using the **Google Gemini API** before saving/broadcasting.
+A full-stack university community, discussion, and issue-reporting platform designed with a **Facebook Groups** experience.
 
-## Tech Stack
-- **Frontend:** Next.js (App Router, TypeScript) + Tailwind CSS → deployed on **Vercel**
-- **Backend:** Python + **FastAPI** + **`python-socketio`** (ASGI) + **`google-genai`** (Gemini API) → deployed on **Render**
-- **Database, Auth & Storage:** **Supabase** (PostgreSQL + Supabase Auth for Google/email login + Supabase Storage for profile/post images)
+## Core Features
+- **Authentication & Onboarding:** Email/password and **Login with Google** via Supabase Auth, with a first-login onboarding flow (Full Name, Department, optional Bio & Batch).
+- **Facebook Groups-Style Feed & Complain Board:**
+  - Single campus-wide community with tabs for **Feed**, **Complain Board**, **Upcoming Events**, **Live Chat**, and **Members**.
+  - Text posts (Title + Body) with category/department tags, optional anonymous posting on Complaints, upvote/downvote, Solved badge, pinned announcements (Admin), delete own posts, and 1-level nested comment replies.
+  - Pagination and filtering (board type, category, department, solved status, timeframe).
+- **User Profiles:** Personal profile page with avatar upload (Supabase Storage), own posts/comments, and public profile views when clicking any student's name or avatar.
+- **Upcoming Events:** Admin-managed campus events calendar/board with RSVP/interested counts.
+- **Real-Time Chat (Socket.IO):** Preset channels (`#general`, `#academics`, `#campus-life`, `#help`) with online presence, typing indicators, and automatic 100-message rolling retention per channel.
+- **Dual-Layer Moderation:** Custom English & Bangla/Banglish slang detector + **Google Gemini API** structured JSON moderation before saving or broadcasting any post, comment, or chat message.
 
-## Architecture Notes
-- `frontend/` (Next.js) and `backend/` (FastAPI) in a monorepo structure.
-- Verify Supabase JWTs in FastAPI for protected routes (creating/deleting posts, commenting, updating profile).
-- Configure CORS in both FastAPI and `python-socketio` for the Vercel frontend URL.
-- Use environment variables for all secrets (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET`, `GEMINI_API_KEY`, `NEXT_PUBLIC_API_URL`).
+## Documentation
+- [Architecture](docs/architecture.md)
+- [Tech Stack (Full Inventory)](docs/tech-stack.md)
+- [Pages & Figma Design Plan](docs/pages-and-design.md)
+- [Database Schema](docs/database-schema.md)
+- [API & Socket.IO Contract](docs/api-contract.md)
+- [Phase & Commit Plan](docs/plan.md)
+- [Agent & Engineering Rules](AGENTS.md)

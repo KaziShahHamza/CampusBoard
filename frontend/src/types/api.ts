@@ -86,6 +86,84 @@ export interface PaginatedPosts {
   has_next: boolean;
 }
 
+// Payload for creating a moderated text-only post or complaint
+export interface PostCreatePayload {
+  board_type: BoardType;
+  title: string;
+  body: string;
+  category: PostCategory;
+  department: string;
+  is_anonymous: boolean;
+}
+
+// Vote state response returned by POST /api/v1/posts/{id}/vote
+export interface PostVoteResponse {
+  post_id: string;
+  vote_score: number;
+  user_vote: -1 | 0 | 1;
+}
+
+// Nested 1-level reply attached to a top-level comment
+export interface CommentReplyItem {
+  id: string;
+  post_id: string;
+  parent_id: string;
+  body: string;
+  author: AuthorSummary | null;
+  is_owner: boolean;
+  created_at: string;
+}
+
+// Top-level comment with 1-level nested replies
+export interface CommentItem {
+  id: string;
+  post_id: string;
+  parent_id: string | null;
+  body: string;
+  author: AuthorSummary | null;
+  is_owner: boolean;
+  created_at: string;
+  replies: CommentReplyItem[];
+}
+
+// Comment list wrapper returned by GET /api/v1/posts/{id}/comments
+export interface CommentListResponse {
+  items: CommentItem[];
+  total: number;
+}
+
+// Upcoming or past campus event record returned by /api/v1/events
+export interface EventItem {
+  id: string;
+  created_by: string | null;
+  title: string;
+  description: string;
+  location: string;
+  organizer: string;
+  starts_at: string;
+  ends_at: string | null;
+  rsvp_count: number;
+  is_rsvped: boolean;
+  created_at: string;
+}
+
+// Paginated event list wrapper
+export interface PaginatedEvents {
+  items: EventItem[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+  has_next: boolean;
+}
+
+// RSVP toggle response returned by POST /api/v1/events/{id}/rsvp
+export interface EventRsvpResponse {
+  event_id: string;
+  rsvp_count: number;
+  is_rsvped: boolean;
+}
+
 // Structured API error response from FastAPI (including MODERATION_BLOCKED)
 export interface ApiErrorBody {
   detail?: string | { detail?: string; code?: string };

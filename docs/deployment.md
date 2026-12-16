@@ -30,11 +30,13 @@ CampusBoard deploys as a three-tier stack:
 2. Configure the secret environment variables:
    - `DATABASE_URL`: `postgresql+asyncpg://...` (from Supabase)
    - `SUPABASE_URL`: `https://<project-ref>.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY`: Supabase service role key (used by `scripts.seed_demo` to provision the 4 demo accounts idempotently)
+   - `SEED_DEMO_DATA`: `true` (automatically seeds the 4 demo accounts and sample campus data on deploy; set `false` to skip)
    - `SUPABASE_JWT_SECRET`: Supabase JWT secret (HS256)
    - `CORS_ORIGINS`: `https://<your-vercel-domain>` (comma-separated if multiple; never `*`)
    - `GEMINI_API_KEY`: Google AI Studio API key (for Layer-2 moderation)
    - `ALLOWED_EMAIL_DOMAINS` *(optional)*: e.g. `university.edu` to restrict signups
-3. Deploy — Render runs `alembic upgrade head` automatically on startup (creating all tables and seeding `#general`, `#academics`, `#campus-life`, `#help`), then starts Uvicorn.
+3. Deploy — Render runs `alembic upgrade head && python -m scripts.seed_demo` automatically on startup (creating all tables, preset chat channels, and idempotent demo data when `SEED_DEMO_DATA=true`), then starts Uvicorn.
 4. Verify `GET https://<your-render-service>.onrender.com/health` returns `{"status":"ok","environment":"production"}`.
 
 ---

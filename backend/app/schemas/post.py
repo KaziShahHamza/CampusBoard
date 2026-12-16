@@ -84,3 +84,17 @@ class PaginatedPostsResponse(BaseModel):
     limit: int
     total_pages: int
     has_next: bool
+
+
+# Validated payload for casting, switching, or clearing a vote on a post
+class PostVoteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    value: Literal[-1, 0, 1]
+
+
+# Updated vote state returned after a user votes on a post
+class PostVoteResponse(BaseModel):
+    post_id: uuid.UUID
+    vote_score: int
+    user_vote: Literal[-1, 0, 1]

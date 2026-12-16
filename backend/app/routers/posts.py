@@ -9,13 +9,13 @@ enforcing anonymous complaint privacy and owner/admin authorization.
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.rate_limit import limiter
-from app.core.security import ensure_owner_or_admin, get_current_user
-from app.models.post import Post
+from app.core.security import ensure_owner_or_admin, get_current_user, require_admin
+from app.models.post import Post, PostVote
 from app.models.profile import Profile
 from app.schemas.post import (
     BoardType,
@@ -25,6 +25,8 @@ from app.schemas.post import (
     PostResponse,
     PostSortOption,
     PostTimeframe,
+    PostVoteRequest,
+    PostVoteResponse,
 )
 from app.services.moderation import enforce_moderation
 from app.services.post_service import get_hydrated_post, list_paginated_posts
@@ -126,3 +128,76 @@ async def delete_post(
     await db.delete(post)
     await db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Toggle a post's solved status (allowed for the post author or an administrator)
+@router.patch("/{post_id}/solve", response_model=PostResponse)
+async def toggle_post_solved(
+    post_id: uuid.UUID,
+    current_user: Profile = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> PostResponse:
+    post = await _get_post_or_404(db, post_id)
+    ensure_owner_or_admin(post.author_id, current_user)
+    post.is_solved = not post.is_solved
+    await db.commit()
+    await db.refresh(post)
+    return await get_hydrated_post(db, post, current_user.id)
+
+
+# Toggle a post's pinned announcement status (strictly administrators only)
+@router.patch("/{post_id}/pin", response_model=PostResponse)
+async def toggle_post_pinned(
+    post_id: uuid.UUID,
+    admin_user: Profile = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> PostResponse:
+    post = await _get_post_or_404(db, post_id)
+    post.is_pinned = not post.is_pinned
+    await db.commit()
+    await db.refresh(post)
+    return await get_hydrated_post(db, post, admin_user.id)
+
+
+# Cast, switch, or clear (+1, -1, 0) the authenticated user's vote on a post
+@router.post("/{post_id}/vote", response_model=PostVoteResponse)
+@limiter.limit("60/minute")
+async def vote_on_post(
+    request: Request,
+    post_id: uuid.UUID,
+    payload: PostVoteRequest,
+    current_user: Profile = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> PostVoteResponse:
+    post = await _get_post_or_404(db, post_id)
+
+    # Fetch any existing vote cast by this user on the target post
+    vote_result = await db.execute(
+        select(PostVote).where(
+            PostVote.post_id == post.id,
+            PostVote.user_id == current_user.id,
+        )
+    )
+    existing_vote = vote_result.scalar_one_or_none()
+
+    if payload.value == 0:
+        if existing_vote is not None:
+            await db.delete(existing_vote)
+    elif existing_vote is None:
+        db.add(PostVote(post_id=post.id, user_id=current_user.id, value=payload.value))
+    else:
+        existing_vote.value = payload.value
+
+    # Flush vote mutation and recompute net vote_score from authoritative rows
+    await db.flush()
+    score_result = await db.execute(
+        select(func.coalesce(func.sum(PostVote.value), 0)).where(PostVote.post_id == post.id)
+    )
+    post.vote_score = int(score_result.scalar_one())
+    await db.commit()
+
+    return PostVoteResponse(
+        post_id=post.id,
+        vote_score=post.vote_score,
+        user_vote=payload.value,
+    )

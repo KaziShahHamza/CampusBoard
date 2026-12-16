@@ -11,7 +11,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, ChevronDown, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AvatarPicker } from "@/components/auth/AvatarPicker";
@@ -53,7 +53,11 @@ export function OnboardingForm() {
   const watchedFullName = watch("fullName") || "";
   const watchedBio = watch("bio") || "";
 
-  // Prefill onboarding fields from backend profile and Supabase Auth metadata
+  // Keep latest router reference without re-triggering the mount prefill effect
+  const routerRef = useRef(router);
+  routerRef.current = router;
+
+  // Prefill onboarding fields once on mount from backend profile and Auth metadata
   useEffect(() => {
     let active = true;
     async function loadInitialProfile() {
@@ -66,7 +70,7 @@ export function OnboardingForm() {
         if (!active) return;
 
         if (profile?.onboarding_completed) {
-          router.replace("/");
+          routerRef.current.replace("/");
           return;
         }
 
@@ -102,7 +106,7 @@ export function OnboardingForm() {
     return () => {
       active = false;
     };
-  }, [reset, router]);
+  }, [reset]);
 
   // Revoke local blob URL on unmount or replacement
   useEffect(() => {

@@ -10,6 +10,7 @@ This document defines mandatory engineering, Git, security, and quality rules fo
   1. **Automated Tests** (backend `pytest` + `ruff`; frontend `tsc` + `vitest` + Playwright where applicable)
   2. **Code Review Gate** (`code-reviewer` subagent / `code-review-gate` skill)
   3. **Security Review Gate** (`security-reviewer` subagent / `security-review-gate` skill)
+- Always open a GitHub PR for the user to merge once all GitHub Actions workflows (`repo-guard.yml`, `backend-ci.yml`, `frontend-ci.yml`) report green checks.
 
 ## 2. Code Style & File Limits (STRICT)
 - **Max 350 lines per file:** No source file (`.ts`, `.tsx`, `.py`, `.css`, `.sql`) may exceed **350 lines of code**. Split components, hooks, services, routers, and schemas cleanly before approaching 300 lines.

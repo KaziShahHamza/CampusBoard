@@ -1,0 +1,47 @@
+name: Repo Quality & File Limit Guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+
+jobs:
+  guard:
+    name: 350-Line Limit & Secret Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check max 350 lines per source file
+        run: |
+          violations=0
+          while IFS= read -r file; do
+            lines=$(wc -l < "$file")
+            if [ "$lines" -gt 350 ]; then
+              echo "::error file=$file::File exceeds 350-line limit ($lines lines)"
+              violations=1
+            fi
+          done < <(find . -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.py" -o -name "*.css" -o -name "*.sql" \) \
+            -not -path "./.git/*" \
+            -not -path "*/node_modules/*" \
+            -not -path "*/.next/*" \
+            -not -path "*/.venv/*" \
+            -not -path "*/venv/*" \
+            -not -path "*/__pycache__/*")
+          if [ "$violations" -ne 0 ]; then
+            echo "One or more source files exceed the 350-line limit."
+            exit 1
+          fi
+          echo "All source files are within the 350-line limit."
+
+      - name: Ensure no .env files are tracked
+        run: |
+          tracked=$(git ls-files | grep -E '(^|/)\.env($|\..*)' | grep -v '\.env\.example$' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::Tracked .env files detected:"
+            echo "$tracked"
+            exit 1
+          fi
+          echo "No .env secret files are tracked in git."

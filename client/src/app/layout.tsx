@@ -30,11 +30,17 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
+// Zero-flash inline script applying saved or system dark theme before first paint
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('campusboard-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
+
 // Root HTML layout shell shared across all CampusBoard routes
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-[#F3F4F6] text-[#111827] font-sans antialiased">
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script id="campusboard-theme-init">{THEME_INIT_SCRIPT}</script>
+      </head>
+      <body className="min-h-screen bg-[#F3F4F6] text-[#111827] font-sans antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

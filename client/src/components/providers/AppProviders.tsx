@@ -10,13 +10,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
+import { ThemeProvider, useTheme } from "@/components/providers/ThemeProvider";
 
 // Props accepted by the root client provider wrapper
 interface AppProvidersProps {
   children: ReactNode;
 }
 
-// Root client provider initializing TanStack Query and Sonner Toaster
+// Theme-aware Sonner Toaster synced with the active Light/Dark scheme
+function ThemedToaster() {
+  const { resolvedTheme } = useTheme();
+  return <Toaster position="top-right" theme={resolvedTheme} richColors closeButton />;
+}
+
+// Root client provider initializing ThemeProvider, TanStack Query, and Sonner Toaster
 export function AppProviders({ children }: AppProvidersProps) {
   // Lazily instantiate one QueryClient per browser session
   const [queryClient] = useState(
@@ -33,9 +40,11 @@ export function AppProviders({ children }: AppProvidersProps) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-      <Toaster position="top-right" richColors closeButton />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        {children}
+        <ThemedToaster />
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

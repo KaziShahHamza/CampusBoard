@@ -14,6 +14,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { getInitials } from "@/components/auth/AvatarPicker";
 import { BrandLogo } from "@/components/shell/BrandLogo";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/api";
 
@@ -72,8 +73,10 @@ export function TopNavbar({
           </div>
         </div>
 
-        {/* User avatar menu */}
+        {/* Theme toggle & user avatar menu */}
         <div className="relative flex items-center gap-2.5">
+          <ThemeToggle variant="navbar" />
+
           {profile?.role === "admin" && (
             <span className="hidden items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 sm:inline-flex">
               <Shield className="h-3.5 w-3.5" aria-hidden="true" />

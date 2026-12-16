@@ -8,6 +8,7 @@
 import type { ReactNode } from "react";
 import { Calendar, MessageSquare, MessagesSquare } from "lucide-react";
 import { BrandLogo } from "@/components/shell/BrandLogo";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 
 // Props configuring the hero copy and card content inside the auth split shell
 interface AuthSplitShellProps {
@@ -92,7 +93,10 @@ export function AuthSplitShell({
 
       {/* Form card panel */}
       <main className="relative z-20 -mt-10 flex flex-col items-center justify-center px-4 pb-10 lg:mt-0 lg:px-12 lg:py-12">
-        <div className="w-full max-w-[440px] rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-4 flex w-full max-w-[440px] justify-end lg:absolute lg:right-6 lg:top-6 lg:mb-0 lg:w-auto">
+          <ThemeToggle variant="floating" />
+        </div>
+        <div className="w-full max-w-[440px] rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           {children}
         </div>
 

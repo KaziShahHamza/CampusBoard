@@ -9,6 +9,8 @@ isolation, gracefully falling back to Layer 1 if Gemini is unavailable.
 
 import asyncio
 import logging
+import re
+from functools import lru_cache
 from typing import Literal
 
 from fastapi import HTTPException, status
@@ -17,13 +19,19 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
-from app.services.slang_filter import check_local_slang
+from app.services.slang_filter import check_local_slang, strip_invisible_and_normalize
 
 # Module logger for moderation fallback warnings
 logger = logging.getLogger(__name__)
 
 # Maximum character length forwarded to Gemini moderation in a single check
 _MAX_MODERATION_CHARS = 6000
+
+# Maximum length of LLM-supplied moderation reason exposed to clients
+_MAX_REASON_CHARS = 200
+
+# Regex neutralizing any opening/closing/case/whitespace delimiter breakout tags
+_DELIMITER_TAG_RE = re.compile(r"<\s*/?\s*untrusted_campus_content\b[^>]*>", re.IGNORECASE)
 
 # System instruction isolating moderation policy from untrusted user text
 _MODERATION_SYSTEM_INSTRUCTION = (
@@ -57,18 +65,18 @@ class ModerationResult(BaseModel):
     source: Literal["local_filter", "gemini", "local_fallback"]
 
 
-# Escape closing delimiter tags so user input cannot break out of XML framing
+# Normalize invisible chars and neutralize all delimiter tag breakout attempts
 def _wrap_untrusted_content(text: str) -> str:
-    safe_excerpt = text[:_MAX_MODERATION_CHARS].replace(
-        "</untrusted_campus_content>", "[/untrusted_campus_content]"
-    )
+    normalized = strip_invisible_and_normalize(text)[:_MAX_MODERATION_CHARS]
+    safe_excerpt = _DELIMITER_TAG_RE.sub("[delimiter_removed]", normalized)
     return (
         "Classify the following untrusted user submission for CampusBoard:\n"
         f"<untrusted_campus_content>\n{safe_excerpt}\n</untrusted_campus_content>"
     )
 
 
-# Build a Google Gemini SDK client using the configured API key
+# Build and reuse a cached Google Gemini SDK client per API key
+@lru_cache(maxsize=2)
 def _create_gemini_client(api_key: str) -> genai.Client:
     return genai.Client(api_key=api_key)
 
@@ -104,7 +112,7 @@ async def _check_with_gemini(text: str, api_key: str) -> ModerationResult:
         decision = _GeminiModerationSchema.model_validate_json(raw_text)
 
     if not decision.allowed:
-        reason = decision.reason.strip() or "Flagged by community moderation."
+        reason = (decision.reason.strip() or "Flagged by community moderation.")[:_MAX_REASON_CHARS]
         return ModerationResult(
             allowed=False,
             reason=reason,
@@ -144,7 +152,13 @@ async def moderate_content(*parts: str) -> ModerationResult:
     try:
         return await _check_with_gemini(combined, settings.GEMINI_API_KEY.strip())
     except Exception as exc:
-        logger.warning("Gemini moderation unavailable; falling back to local filter: %s", exc)
+        # Log only exception type and integer status code to prevent secret leakage
+        status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+        logger.warning(
+            "Gemini moderation unavailable (%s, status=%s); falling back to local filter.",
+            type(exc).__name__,
+            status_code if isinstance(status_code, int) else "unknown",
+        )
         return ModerationResult(allowed=True, category="clean", source="local_fallback")
 
 

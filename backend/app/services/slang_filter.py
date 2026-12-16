@@ -3,8 +3,8 @@ Local English, Bangla, and Banglish Slang & Obfuscation Detector.
 
 Provides fast (<1ms) Layer-1 content moderation that catches direct and
 obfuscated profanity across English, Romanized Bangla (Banglish), and Bengali
-Unicode script—handling leetspeak, zero-width characters, repeated letters,
-punctuation splitting, and spaced-out letters without false positives.
+Unicode script—handling leetspeak, Unicode Cf/Bidi invisible characters,
+diacritics, repeated letters, punctuation splitting, and spaced-out letters.
 """
 
 import re
@@ -21,8 +21,8 @@ from app.services.slang_lexicon import (
     MASKED_SLANG_PATTERNS,
 )
 
-# Zero-width and invisible characters commonly used to evade keyword filters
-_INVISIBLE_CHARS_RE = re.compile(r"[\u200b\u200c\u200d\ufeff\u00ad\u2060]")
+# Combining Grapheme Joiner stripped alongside Unicode Cf format characters
+_CGJ_CHAR = "\u034f"
 
 # Leetspeak and symbol translation table for Latin obfuscation
 _LEET_TRANS = str.maketrans(
@@ -47,7 +47,7 @@ _REPEAT_3_RE = re.compile(r"(.)\1{2,}")
 # Regex matching runs of 2+ repeated characters (e.g. "shaaala" -> "shala")
 _REPEAT_2_RE = re.compile(r"(.)\1+")
 
-# Regex matching whitespace-separated single letters (e.g. "f u c k" or "s h a l a")
+# Regex matching whitespace-separated single letters (e.g. "f u c k" or "f\tu\tc\tk")
 _SPACED_LETTERS_RE = re.compile(r"(?<![a-z])(?:[a-z]\s+){2,}[a-z](?![a-z])")
 
 # Regex splitting text into tokens while keeping intra-word separators intact
@@ -59,6 +59,17 @@ _ALPHA_ONLY_RE = re.compile(r"[^a-z]")
 # Regex collapsing multiple whitespace characters to a single space
 _WHITESPACE_RE = re.compile(r"\s+")
 
+# Precompiled Bengali boundary patterns for O(n) Unicode slang checks
+_BANGLA_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?<![\u0980-\u09ff]){re.escape(term)}(?![\u0980-\u09ff])")
+    for term in BANGLA_UNICODE_SLANG
+)
+
+# Precompiled multi-word Banglish phrase boundary patterns
+_BANGLISH_PHRASE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?<![a-z]){re.escape(phrase)}(?![a-z])") for phrase in BANGLISH_PHRASES
+)
+
 
 # Structured decision returned by the local slang filter
 @dataclass(frozen=True)
@@ -68,17 +79,24 @@ class LocalFilterResult:
     category: str | None = None
 
 
-# Strip zero-width characters and apply NFKC Unicode normalization
+# Strip all Unicode Cf format/Bidi characters and apply NFKC normalization
 def strip_invisible_and_normalize(text: str) -> str:
-    cleaned = _INVISIBLE_CHARS_RE.sub("", text)
+    cleaned = "".join(ch for ch in text if unicodedata.category(ch) != "Cf" and ch != _CGJ_CHAR)
     return unicodedata.normalize("NFKC", cleaned)
 
 
-# Normalize Latin text by applying leetspeak decoding and collapsing spaced letters
+# Fold Latin diacritics (e.g. shït -> shit, bókachoda -> bokachoda)
+def _fold_latin_diacritics(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
+# Normalize Latin text by folding diacritics, decoding leetspeak, and collapsing spaced letters
 def normalize_latin_text(text: str) -> str:
-    lowered = strip_invisible_and_normalize(text).lower().translate(_LEET_TRANS)
+    base = strip_invisible_and_normalize(text)
+    lowered = _fold_latin_diacritics(base).lower().translate(_LEET_TRANS)
     collapsed_spaced = _SPACED_LETTERS_RE.sub(
-        lambda match: match.group(0).replace(" ", ""),
+        lambda match: _WHITESPACE_RE.sub("", match.group(0)),
         lowered,
     )
     return _WHITESPACE_RE.sub(" ", collapsed_spaced).strip()
@@ -99,10 +117,8 @@ def expand_token_variants(raw_token: str) -> set[str]:
 # Check normalized Bengali Unicode text against the Bangla slang lexicon
 def _check_bangla_unicode(clean_text: str) -> LocalFilterResult | None:
     compact = _WHITESPACE_RE.sub(" ", clean_text)
-    for term in BANGLA_UNICODE_SLANG:
-        # Use Bengali/whitespace boundary checks to avoid partial-word false hits
-        pattern = rf"(?<![\u0980-\u09ff]){re.escape(term)}(?![\u0980-\u09ff])"
-        if re.search(pattern, compact):
+    for pattern in _BANGLA_PATTERNS:
+        if pattern.search(compact):
             return LocalFilterResult(
                 allowed=False,
                 reason="Content contains inappropriate Bangla slang or abusive language.",
@@ -111,7 +127,7 @@ def _check_bangla_unicode(clean_text: str) -> LocalFilterResult | None:
     return None
 
 
-# Check raw text against explicit censored/masked slang patterns (e.g. f*ck)
+# Check raw text against explicit censored/masked slang patterns (e.g. f*ck, kh*nk*)
 def _check_masked_patterns(clean_text: str) -> LocalFilterResult | None:
     for pattern in MASKED_SLANG_PATTERNS:
         if pattern.search(clean_text):
@@ -130,24 +146,23 @@ def check_local_slang(text: str) -> LocalFilterResult:
 
     clean_text = strip_invisible_and_normalize(text)
 
-    # 1. Check Bengali Unicode script slangs
+    # 1. Check Bengali Unicode script slangs (preserves Bengali vowel signs)
     bangla_hit = _check_bangla_unicode(clean_text)
     if bangla_hit is not None:
         return bangla_hit
 
-    # 2. Check masked/censored profanity patterns (f*ck, sh*t, b*k*ch*da)
+    # 2. Check masked/censored profanity patterns (f*cking, sh*tty, kh*nk*)
     masked_hit = _check_masked_patterns(clean_text)
     if masked_hit is not None:
         return masked_hit
 
-    # 3. Normalize Latin/leetspeak/spaced-out text
+    # 3. Normalize Latin/diacritic/leetspeak/spaced-out text
     latin_text = normalize_latin_text(clean_text)
 
     # 4. Check multi-word Banglish phrases on both raw and de-repeated forms
     latin_collapsed = _REPEAT_2_RE.sub(r"\1", latin_text)
-    for phrase in BANGLISH_PHRASES:
-        phrase_re = rf"(?<![a-z]){re.escape(phrase)}(?![a-z])"
-        if re.search(phrase_re, latin_text) or re.search(phrase_re, latin_collapsed):
+    for phrase_re in _BANGLISH_PHRASE_PATTERNS:
+        if phrase_re.search(latin_text) or phrase_re.search(latin_collapsed):
             return LocalFilterResult(
                 allowed=False,
                 reason="Content contains inappropriate Banglish slang or abusive language.",

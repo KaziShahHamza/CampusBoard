@@ -171,14 +171,14 @@ BANGLA_UNICODE_SLANG: tuple[str, ...] = (
     "বালের",
 )
 
-# Regex patterns catching deliberately censored/masked profanity (e.g. f*ck, sh*t, b**ch)
+# Regex patterns catching deliberately censored/masked profanity (e.g. f*ck, sh*tty, kh*nk*)
 MASKED_SLANG_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\bf[\W_*#@0-9]{1,3}c?k\b", re.IGNORECASE),
-    re.compile(r"\bs[\W_*#@0-9]{1,2}h[\W_*#@0-9]{1,2}t\b", re.IGNORECASE),
-    re.compile(r"\bsh[\W_*#@0-9]{1,2}t\b", re.IGNORECASE),
-    re.compile(r"\bb[\W_*#@0-9]{1,3}tch\b", re.IGNORECASE),
-    re.compile(r"\ba[\W_*#@0-9]{1,2}shole\b", re.IGNORECASE),
+    re.compile(r"\bf[\W_*#@0-9]{1,3}c?k(?:ing|ed|er|s)?\b", re.IGNORECASE),
+    re.compile(r"\bs[\W_*#@0-9]{1,2}h[\W_*#@0-9]{1,2}t(?:ty|ting|s)?\b", re.IGNORECASE),
+    re.compile(r"\bsh[\W_*#@0-9]{1,2}t(?:ty|ting|s)?\b", re.IGNORECASE),
+    re.compile(r"\bb[\W_*#@0-9]{1,3}tch(?:ing|ed|es|y)?\b", re.IGNORECASE),
+    re.compile(r"\ba[\W_*#@0-9]{1,2}shole(?:s)?\b", re.IGNORECASE),
     re.compile(r"\bb[\W_*#@0-9]{1,2}k[\W_*#@0-9]{1,2}ch[\W_*#@0-9]{1,2}d\w*\b", re.IGNORECASE),
     re.compile(r"\bm[\W_*#@0-9]{1,2}d[\W_*#@0-9]{1,2}rch[\W_*#@0-9]{1,2}d\b", re.IGNORECASE),
-    re.compile(r"\bkh[\W_*#@0-9]{1,2}nk[\W_*#@0-9]{1,2}\b", re.IGNORECASE),
+    re.compile(r"\bkh[\W_*#@0-9]{1,2}nk[\W_*#@0-9]{1,2}(?![a-z])", re.IGNORECASE),
 )

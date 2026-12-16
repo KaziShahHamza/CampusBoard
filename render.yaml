@@ -3,7 +3,7 @@ services:
   - type: web
     name: campusboard-api
     runtime: python
-    rootDir: backend
+    rootDir: server
     plan: free
     buildCommand: pip install --upgrade pip && pip install .
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT

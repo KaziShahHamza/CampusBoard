@@ -1,4 +1,4 @@
-# AGENTS.md — CampusBoard (v2) Engineering Rules
+# AGENTS.md — CampusBoard Engineering Rules
 
 This document defines mandatory engineering, Git, security, and quality rules for all agents and contributors working on CampusBoard.
 

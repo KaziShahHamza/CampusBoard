@@ -9,7 +9,7 @@ description: >-
 
 Run the applicable checks for every phase before opening a Pull Request into `main`.
 
-## Backend Verification (`backend/`)
+## Backend Verification (`server/`)
 1. **Lint & Format:**
    ```bash
    ruff check .
@@ -26,7 +26,7 @@ Run the applicable checks for every phase before opening a Pull Request into `ma
    - English + Bangla/Banglish slang filter & Gemini fallback.
    - 100-message chat retention pruning.
 
-## Frontend Verification (`frontend/`)
+## Frontend Verification (`client/`)
 1. **Typecheck:**
    ```bash
    npx tsc --noEmit
@@ -43,5 +43,5 @@ Run the applicable checks for every phase before opening a Pull Request into `ma
 ## Line Count Verification (Repo-Wide)
 Check that no source file exceeds 350 lines before pushing:
 ```bash
-find frontend/src backend/app -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.py" \) -exec wc -l {} + | sort -nr | head -n 20
+find client/src server/app -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.py" \) -exec wc -l {} + | sort -nr | head -n 20
 ```

@@ -1,4 +1,4 @@
-# CampusBoard (v2)
+# CampusBoard
 
 A full-stack university community, discussion, and issue-reporting platform designed with a **Facebook Groups** experience.
 

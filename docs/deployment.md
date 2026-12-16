@@ -1,9 +1,9 @@
-# CampusBoard (v2) — Production Deployment Runbook
+# CampusBoard — Production Deployment Runbook
 
 CampusBoard deploys as a three-tier stack:
 - **Database, Auth & Avatar Storage:** Supabase (PostgreSQL + Auth + `avatars` Storage bucket)
 - **Backend API & Live Chat (Socket.IO):** Render Web Service ([render.yaml](../render.yaml))
-- **Frontend (Next.js App Router):** Vercel ([frontend/vercel.json](../frontend/vercel.json))
+- **Frontend (Next.js App Router):** Vercel ([client/vercel.json](../client/vercel.json))
 
 ---
 
@@ -41,7 +41,7 @@ CampusBoard deploys as a three-tier stack:
 
 ## 3. Frontend Deployment (Vercel)
 1. Import the `CampusBoard` GitHub repository in Vercel.
-2. Set **Root Directory** to `frontend`.
+2. Set **Root Directory** to `client`.
 3. Configure Environment Variables:
    - `NEXT_PUBLIC_API_URL`: `https://<your-render-service>.onrender.com`
    - `NEXT_PUBLIC_SOCKET_URL`: `https://<your-render-service>.onrender.com`
@@ -59,7 +59,7 @@ CampusBoard deploys as a three-tier stack:
    ```
 3. Run end-to-end verification against production:
    ```bash
-   cd frontend
+   cd client
    PLAYWRIGHT_BASE_URL=https://<your-vercel-domain> npm run test:e2e
    ```
 4. Confirm:

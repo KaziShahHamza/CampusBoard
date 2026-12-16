@@ -1,4 +1,4 @@
-# CampusBoard (v2) — Pages & Figma Design Plan
+# CampusBoard — Pages & Figma Design Plan
 
 CampusBoard follows a **single campus-wide Facebook Group** mental model. Below is the complete list of pages and modals to design in Figma. Once you share the PNGs for each page, we will implement them pixel-faithfully in Tailwind CSS + Lucide React.
 

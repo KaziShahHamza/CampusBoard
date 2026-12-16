@@ -1,4 +1,4 @@
-# CampusBoard (v2) — API & Socket.IO Contract
+# CampusBoard — API & Socket.IO Contract
 
 Base REST prefix: `/api/v1`
 Auth Header (for protected endpoints): `Authorization: Bearer <supabase_access_token>`

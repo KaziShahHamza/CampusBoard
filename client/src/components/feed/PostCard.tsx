@@ -9,15 +9,17 @@
 "use client";
 
 import {
+  ArrowBigDown,
+  ArrowBigUp,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   EyeOff,
   MessageSquare,
   Pin,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import { getInitials } from "@/components/auth/AvatarPicker";
 import { CATEGORY_LABELS, formatRelativeTime } from "@/lib/format-time";
 import type { PostItem } from "@/types/api";
@@ -43,7 +45,17 @@ export function PostCard({
   onTogglePinned,
   onDelete,
 }: PostCardProps) {
+  const router = useRouter();
   const canModify = post.is_owner || isAdmin;
+
+  // Navigate to the post detail view when clicking anywhere outside interactive controls
+  const handleCardClick = (e: MouseEvent<HTMLElement>) => {
+    if (isDetailView) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button, input, textarea, select")) return;
+    if (typeof window !== "undefined" && window.getSelection()?.toString()) return;
+    router.push(`/posts/${post.id}`);
+  };
 
   // Toggle upvote (+1) or clear (0) when already upvoted
   const handleUpvote = () => {
@@ -57,9 +69,10 @@ export function PostCard({
 
   return (
     <article
+      onClick={handleCardClick}
       className={`cb-card-interactive rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs hover:border-gray-300 ${
-        post.is_pinned ? "border-l-4 border-l-[#D97706]" : ""
-      }`}
+        !isDetailView ? "cursor-pointer" : ""
+      } ${post.is_pinned ? "border-l-4 border-l-[#D97706]" : ""}`}
     >
       {/* Header row: author metadata + status badges */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -168,22 +181,41 @@ export function PostCard({
       {/* Footer action bar */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-3.5">
         <div className="flex items-center gap-3">
-          {/* Upvote / Downvote counter pill */}
-          <div className="inline-flex h-8 items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-1">
+          {/* Upvote / Downvote counter pill with clear hover and active states */}
+          <div
+            className={`inline-flex h-9 items-center gap-0.5 rounded-full border p-0.5 transition-colors ${
+              post.user_vote === 1
+                ? "border-[#2563EB]/40 bg-[#EFF6FF]"
+                : post.user_vote === -1
+                  ? "border-[#DC2626]/40 bg-red-50"
+                  : "border-[#E5E7EB] bg-[#F9FAFB]"
+            }`}
+          >
             <button
               type="button"
               onClick={handleUpvote}
               aria-label="Upvote post"
               aria-pressed={post.user_vote === 1}
-              className={`rounded-full p-1 transition ${
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 active:scale-90 ${
                 post.user_vote === 1
-                  ? "text-[#2563EB]"
-                  : "text-[#6B7280] hover:text-[#111827]"
+                  ? "bg-[#2563EB] text-white shadow-xs hover:bg-blue-700"
+                  : "text-[#4B5563] hover:bg-blue-100 hover:text-[#2563EB] dark:hover:bg-blue-500/20"
               }`}
             >
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              <ArrowBigUp
+                className={`h-4 w-4 ${post.user_vote === 1 ? "fill-current" : ""}`}
+                aria-hidden="true"
+              />
             </button>
-            <span className="min-w-[24px] text-center text-xs font-bold text-[#111827]">
+            <span
+              className={`min-w-[26px] px-1 text-center text-xs font-bold tabular-nums ${
+                post.user_vote === 1
+                  ? "text-[#2563EB]"
+                  : post.user_vote === -1
+                    ? "text-[#DC2626]"
+                    : "text-[#111827]"
+              }`}
+            >
               {post.vote_score}
             </span>
             <button
@@ -191,13 +223,16 @@ export function PostCard({
               onClick={handleDownvote}
               aria-label="Downvote post"
               aria-pressed={post.user_vote === -1}
-              className={`rounded-full p-1 transition ${
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 active:scale-90 ${
                 post.user_vote === -1
-                  ? "text-[#DC2626]"
-                  : "text-[#6B7280] hover:text-[#111827]"
+                  ? "bg-[#DC2626] text-white shadow-xs hover:bg-red-700"
+                  : "text-[#4B5563] hover:bg-red-100 hover:text-[#DC2626] dark:hover:bg-red-500/20"
               }`}
             >
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              <ArrowBigDown
+                className={`h-4 w-4 ${post.user_vote === -1 ? "fill-current" : ""}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
 

@@ -50,6 +50,35 @@ function formatEventSchedule(startsAt: string, endsAt: string | null) {
   };
 }
 
+// Compute a concise relative countdown chip label and visual tone for an event
+function getCountdownChip(startsAt: string): { label: string; className: string } {
+  const diffMs = new Date(startsAt).getTime() - Date.now();
+  if (diffMs <= 0) {
+    return {
+      label: "Ended",
+      className: "bg-gray-100 text-[#6B7280] dark:bg-slate-800 dark:text-slate-400",
+    };
+  }
+  const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
+  if (diffHours <= 24) {
+    return {
+      label: diffHours <= 1 ? "Starting soon" : `In ${diffHours}h`,
+      className: "bg-emerald-50 text-[#16A34A] ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/50",
+    };
+  }
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays <= 7) {
+    return {
+      label: diffDays === 1 ? "Tomorrow" : `In ${diffDays} days`,
+      className: "bg-amber-50 text-[#D97706] ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/50",
+    };
+  }
+  return {
+    label: `In ${diffDays} days`,
+    className: "bg-indigo-50 text-[#4F46E5] dark:bg-indigo-950/60 dark:text-indigo-300",
+  };
+}
+
 // Event card displaying schedule, venue, RSVP button, and creator/admin actions
 export function EventCard({
   event,
@@ -61,6 +90,7 @@ export function EventCard({
 }: EventCardProps) {
   const gradient = EVENT_GRADIENTS[index % EVENT_GRADIENTS.length];
   const schedule = formatEventSchedule(event.starts_at, event.ends_at);
+  const countdown = getCountdownChip(event.starts_at);
 
   return (
     <article className="cb-card-interactive flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-xs hover:border-gray-300 sm:flex-row">
@@ -83,6 +113,11 @@ export function EventCard({
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#2563EB]">
                 {schedule.month} {schedule.day}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${countdown.className}`}
+              >
+                {countdown.label}
               </span>
               <span className="text-xs font-medium text-[#6B7280]">{event.organizer}</span>
             </div>
@@ -136,9 +171,9 @@ export function EventCard({
           <button
             type="button"
             onClick={() => onToggleRsvp(event.id)}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition active:scale-95 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-all duration-150 active:scale-95 ${
               event.is_rsvped
-                ? "bg-[#2563EB] text-white hover:bg-blue-700"
+                ? "bg-[#2563EB] text-white shadow-md shadow-blue-500/30 ring-2 ring-[#2563EB]/25 hover:bg-blue-700"
                 : "border border-[#E5E7EB] bg-white text-[#111827] hover:bg-gray-50"
             }`}
           >

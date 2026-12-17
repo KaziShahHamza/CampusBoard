@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ChatMessageList } from "@/components/chat/ChatMessageList";
 import { GroupHeaderTabs } from "@/components/shell/GroupHeaderTabs";
+import { MobileBottomNav } from "@/components/shell/MobileBottomNav";
 import { TopNavbar } from "@/components/shell/TopNavbar";
 import { useCampusChat } from "@/hooks/useCampusChat";
 import { getMyProfile } from "@/lib/api-client";
@@ -88,7 +89,7 @@ export function LiveChatView() {
         searchPlaceholder="Live Campus Chat..."
       />
 
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 py-4">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 py-4 pb-20 md:pb-4">
         <GroupHeaderTabs />
 
         {/* Split Chat Card */}
@@ -129,11 +130,16 @@ export function LiveChatView() {
             {/* Online presence & retention footer */}
             <div className="hidden border-t border-[#E5E7EB] p-4 md:block">
               <p className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isConnected ? "bg-[#16A34A]" : "bg-amber-400"
-                  }`}
-                />
+                <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+                  {isConnected && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#16A34A] opacity-60" />
+                  )}
+                  <span
+                    className={`relative inline-flex h-2 w-2 rounded-full ${
+                      isConnected ? "bg-[#16A34A]" : "bg-amber-400"
+                    }`}
+                  />
+                </span>
                 <span>
                   {onlineCount} {onlineCount === 1 ? "student" : "students"} online
                 </span>
@@ -165,10 +171,23 @@ export function LiveChatView() {
             {/* Typing indicator & inline moderation error */}
             <div className="px-5 pb-2">
               {typingPeers.length > 0 && (
-                <p className="text-xs font-medium text-[#6B7280]">
-                  {typingPeers.map((p) => p.fullName).join(", ")}{" "}
-                  {typingPeers.length === 1 ? "is" : "are"} typing...
-                </p>
+                <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
+                  <span className="inline-flex items-center gap-1" aria-hidden="true">
+                    <span className="cb-typing-dot h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+                    <span
+                      className="cb-typing-dot h-1.5 w-1.5 rounded-full bg-[#2563EB]"
+                      style={{ animationDelay: "150ms" }}
+                    />
+                    <span
+                      className="cb-typing-dot h-1.5 w-1.5 rounded-full bg-[#2563EB]"
+                      style={{ animationDelay: "300ms" }}
+                    />
+                  </span>
+                  <span>
+                    {typingPeers.map((p) => p.fullName).join(", ")}{" "}
+                    {typingPeers.length === 1 ? "is" : "are"} typing...
+                  </span>
+                </div>
               )}
 
               {moderationError && (
@@ -215,6 +234,7 @@ export function LiveChatView() {
           </div>
         </section>
       </div>
+      <MobileBottomNav />
     </div>
   );
 }

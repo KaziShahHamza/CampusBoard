@@ -125,3 +125,19 @@ Every phase is developed on its own feature branch (never directly on `main`) in
   5. `test(client): add Vitest tests for theme toggle persistence and updated UI interactions`
   6. `docs: update README with high-res app PNG screenshots and Figma design link`
 - **Gate:** `tsc --noEmit` + `vitest` + `next build` + Code Review + Security Review → PR into `main` → tag `v1.0.0` on merge.
+
+---
+
+## Phase 10: Modern Elevated SaaS UI Polish, Micro-Motions & Mobile Ergonomics
+- **Branch:** `feat/phase-10-ui-elevation`
+- **Decisions Locked (via `/grill-me`):**
+  - **Visual Direction:** Modern Elevated SaaS — layered surfaces, subtle blue/indigo gradient cover banners, soft shadows, crisp badges, and full light + dark mode contrast parity.
+  - **Motion Engine:** Pure Tailwind CSS + custom CSS keyframes (`0 kB` extra JS, 60fps, full `prefers-reduced-motion` support).
+  - **Mobile Ergonomics:** Sticky thumb-friendly bottom navigation bar (`MobileBottomNav`, `md:hidden`) for Feed, Complaints, Events, Chat, and Profile.
+- **Commits:**
+  1. `feat(client): add elevated gradient cover header, frosted navbar, and mobile bottom nav`
+  2. `feat(client): add staggered feed entrance, shimmer skeletons, and vote pop micro-animations`
+  3. `feat(client): elevate Events countdown chips, RSVP glow, and Live Chat typing/message motion`
+  4. `feat(client): elevate Profile cover banner with stats strip and glassmorphic Auth cards`
+  5. `test(client): add Vitest tests for MobileBottomNav and updated Phase 10 UI components`
+- **Gate:** `tsc --noEmit` + `vitest` + `next build` + Code Review + Security Review → PR into `main` → tag `v1.1.0` on merge.

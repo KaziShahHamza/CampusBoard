@@ -68,7 +68,7 @@ export function ChatMessageList({
         return (
           <div
             key={msg.id}
-            className={`flex items-start gap-3 ${isOwn ? "flex-row-reverse" : ""}`}
+            className={`cb-msg-enter flex items-start gap-3 ${isOwn ? "flex-row-reverse" : ""}`}
           >
             {/* Sender avatar */}
             <span

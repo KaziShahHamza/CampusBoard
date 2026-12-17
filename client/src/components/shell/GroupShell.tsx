@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { GroupHeaderTabs } from "@/components/shell/GroupHeaderTabs";
 import { LeftSidebar } from "@/components/shell/LeftSidebar";
+import { MobileBottomNav } from "@/components/shell/MobileBottomNav";
 import { RightSidebar } from "@/components/shell/RightSidebar";
 import { TopNavbar } from "@/components/shell/TopNavbar";
 import { getMyProfile } from "@/lib/api-client";
@@ -64,7 +65,7 @@ export function GroupShell({
         onSearchChange={onSearchChange}
       />
 
-      <div className="mx-auto max-w-[1280px] px-4 py-5">
+      <div className="mx-auto max-w-[1280px] px-4 py-5 pb-20 md:pb-5">
         {showGroupHeader && <GroupHeaderTabs openComplaintsCount={openComplaintsCount} />}
 
         {showSidebars ? (
@@ -81,6 +82,8 @@ export function GroupShell({
           <main className="mx-auto mt-5 max-w-[760px]">{children}</main>
         )}
       </div>
+
+      <MobileBottomNav openComplaintsCount={openComplaintsCount} />
     </div>
   );
 }

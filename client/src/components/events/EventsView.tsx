@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { EventCard } from "@/components/events/EventCard";
 import { EventModal } from "@/components/events/EventModal";
 import { GroupHeaderTabs } from "@/components/shell/GroupHeaderTabs";
+import { MobileBottomNav } from "@/components/shell/MobileBottomNav";
 import { TopNavbar } from "@/components/shell/TopNavbar";
 import { getMyProfile } from "@/lib/api-client";
 import { fetchEvents, toggleEventRsvp } from "@/lib/api-community";
@@ -78,7 +79,7 @@ export function EventsView() {
         onSearchChange={setSearch}
       />
 
-      <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-5">
+      <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-5 pb-20 md:pb-5">
         <GroupHeaderTabs />
 
         {/* Toolbar */}
@@ -122,29 +123,44 @@ export function EventsView() {
 
         {/* 2-Column Event Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2" aria-busy="true">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-52 animate-pulse rounded-xl border border-[#E5E7EB] bg-white"
-              />
+                className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="cb-shimmer h-14 w-14 shrink-0 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <div className="cb-shimmer h-4 w-3/4 rounded-md" />
+                    <div className="cb-shimmer h-3 w-1/2 rounded-md" />
+                  </div>
+                </div>
+                <div className="cb-shimmer h-3 w-full rounded-md" />
+                <div className="cb-shimmer h-8 w-28 rounded-lg" />
+              </div>
             ))}
           </div>
         ) : visibleEvents.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {visibleEvents.map((event, idx) => (
-              <EventCard
+              <div
                 key={event.id}
-                event={event}
-                index={idx}
-                canManage={isAdmin || Boolean(profile?.id && event.created_by === profile.id)}
-                onToggleRsvp={(id) => rsvpMutation.mutate(id)}
-                onEdit={(ev) => {
-                  setEditingEvent(ev);
-                  setModalOpen(true);
-                }}
-                onDelete={(id) => deleteMutation.mutate(id)}
-              />
+                className="cb-stagger-item"
+                style={{ "--stagger-index": idx } as React.CSSProperties}
+              >
+                <EventCard
+                  event={event}
+                  index={idx}
+                  canManage={isAdmin || Boolean(profile?.id && event.created_by === profile.id)}
+                  onToggleRsvp={(id) => rsvpMutation.mutate(id)}
+                  onEdit={(ev) => {
+                    setEditingEvent(ev);
+                    setModalOpen(true);
+                  }}
+                  onDelete={(id) => deleteMutation.mutate(id)}
+                />
+              </div>
             ))}
           </div>
         ) : (
@@ -168,6 +184,7 @@ export function EventsView() {
           setEditingEvent(null);
         }}
       />
+      <MobileBottomNav />
     </div>
   );
 }

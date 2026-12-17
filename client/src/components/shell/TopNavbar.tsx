@@ -48,7 +48,7 @@ export function TopNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB]/80 bg-white/85 shadow-2xs backdrop-blur-md transition-colors duration-200 dark:border-slate-800/80 dark:bg-slate-900/85">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-4">
         {/* Brand logo */}
         <Link href="/" className="group flex shrink-0 items-center">

@@ -47,7 +47,7 @@ export function AuthSplitShell({
   return (
     <div className="min-h-screen bg-[#F3F4F6] transition-colors duration-200 lg:grid lg:grid-cols-[45%_55%] dark:bg-slate-950">
       {/* Desktop left brand column / mobile top hero banner */}
-      <aside className="relative overflow-hidden bg-[#2563EB] px-6 pb-16 pt-8 text-white lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-12">
+      <aside className="relative overflow-hidden bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#4338CA] px-6 pb-16 pt-8 text-white lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-12 dark:from-[#1E40AF] dark:via-[#1D4ED8] dark:to-[#312E81]">
         {/* Decorative subtle translucent rings matching Figma background */}
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5"
@@ -92,11 +92,19 @@ export function AuthSplitShell({
       </aside>
 
       {/* Form card panel */}
-      <main className="relative z-20 -mt-10 flex flex-col items-center justify-center px-4 pb-10 lg:mt-0 lg:px-12 lg:py-12">
-        <div className="mb-4 flex w-full max-w-[440px] justify-end lg:absolute lg:right-6 lg:top-6 lg:mb-0 lg:w-auto">
+      <main className="relative z-20 -mt-10 flex flex-col items-center justify-center overflow-hidden px-4 pb-10 lg:mt-0 lg:px-12 lg:py-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-1/4 hidden h-72 w-72 rounded-full bg-blue-400/15 blur-3xl lg:block dark:bg-blue-600/15"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-20 bottom-1/4 hidden h-64 w-64 rounded-full bg-indigo-400/15 blur-3xl lg:block dark:bg-indigo-600/15"
+        />
+        <div className="relative mb-4 flex w-full max-w-[440px] justify-end lg:absolute lg:right-6 lg:top-6 lg:mb-0 lg:w-auto">
           <ThemeToggle variant="floating" />
         </div>
-        <div className="w-full max-w-[440px] rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+        <div className="relative w-full max-w-[440px] rounded-2xl border border-white/70 bg-white/85 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-md sm:p-8 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/40">
           {children}
         </div>
 

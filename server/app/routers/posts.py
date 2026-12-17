@@ -10,6 +10,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -180,16 +181,34 @@ async def vote_on_post(
     )
     existing_vote = vote_result.scalar_one_or_none()
 
-    if payload.value == 0:
-        if existing_vote is not None:
-            await db.delete(existing_vote)
-    elif existing_vote is None:
-        db.add(PostVote(post_id=post.id, user_id=current_user.id, value=payload.value))
-    else:
-        existing_vote.value = payload.value
+    # Apply vote mutation and recover cleanly from concurrent double-click races
+    try:
+        if payload.value == 0:
+            if existing_vote is not None:
+                await db.delete(existing_vote)
+        elif existing_vote is None:
+            db.add(PostVote(post_id=post.id, user_id=current_user.id, value=payload.value))
+        else:
+            existing_vote.value = payload.value
+        await db.flush()
+    except IntegrityError:
+        await db.rollback()
+        post = await _get_post_or_404(db, post_id)
+        retry_row = await db.execute(
+            select(PostVote).where(
+                PostVote.post_id == post.id,
+                PostVote.user_id == current_user.id,
+            )
+        )
+        retry_vote = retry_row.scalar_one_or_none()
+        if payload.value == 0 and retry_vote is not None:
+            await db.delete(retry_vote)
+        elif payload.value != 0 and retry_vote is not None:
+            retry_vote.value = payload.value
+        elif payload.value != 0:
+            db.add(PostVote(post_id=post.id, user_id=current_user.id, value=payload.value))
+        await db.flush()
 
-    # Flush vote mutation and recompute net vote_score from authoritative rows
-    await db.flush()
     score_result = await db.execute(
         select(func.coalesce(func.sum(PostVote.value), 0)).where(PostVote.post_id == post.id)
     )

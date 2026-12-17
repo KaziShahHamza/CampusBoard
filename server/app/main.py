@@ -5,8 +5,11 @@ Creates and configures the FastAPI application instance, CORS middleware,
 healthcheck endpoint, and versioned REST routers.
 """
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
@@ -15,6 +18,9 @@ from app.core.config import get_settings
 from app.core.rate_limit import limiter
 from app.realtime.socket_server import build_socketio_asgi_app, create_socketio_server
 from app.routers import chat, comments, events, posts, profiles
+
+# Module logger for unexpected server errors
+logger = logging.getLogger("campusboard.api")
 
 
 # Build and configure the FastAPI application instance
@@ -33,6 +39,15 @@ def create_app() -> FastAPI:
     application.state.limiter = limiter
     application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     application.add_middleware(SlowAPIMiddleware)
+
+    # Ensure unexpected 500 errors return JSON inside CORSMiddleware (preserving CORS headers)
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled server exception: %s", type(exc).__name__)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "An unexpected server error occurred. Please try again."},
+        )
 
     # Configure strict CORS policy matching configured frontend origins
     application.add_middleware(

@@ -23,6 +23,8 @@ import {
   togglePostSolved,
   voteOnPost,
 } from "@/lib/api-community";
+import { applyOptimisticVoteToPost } from "@/lib/optimistic-vote";
+import type { PostItem } from "@/types/api";
 
 // Props accepted by the PostDetailView component
 interface PostDetailViewProps {
@@ -56,8 +58,22 @@ export function PostDetailView({ postId }: PostDetailViewProps) {
 
   const voteMutation = useMutation({
     mutationFn: ({ id, value }: { id: string; value: -1 | 0 | 1 }) => voteOnPost(id, value),
-    onSuccess: refreshPost,
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Vote failed."),
+    onMutate: async ({ value }) => {
+      await queryClient.cancelQueries({ queryKey: ["post", postId] });
+      const previous = queryClient.getQueryData<PostItem>(["post", postId]);
+      if (previous) {
+        queryClient.setQueryData<PostItem>(
+          ["post", postId],
+          applyOptimisticVoteToPost(previous, value)
+        );
+      }
+      return { previous };
+    },
+    onError: (err, _vars, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(["post", postId], ctx.previous);
+      toast.error(err instanceof Error ? err.message : "Vote failed.");
+    },
+    onSettled: refreshPost,
   });
 
   const solveMutation = useMutation({

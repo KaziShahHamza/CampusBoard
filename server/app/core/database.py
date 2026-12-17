@@ -62,6 +62,8 @@ def build_engine(database_url: str) -> AsyncEngine:
         engine_kwargs["pool_pre_ping"] = True
         engine_kwargs["pool_size"] = 5
         engine_kwargs["max_overflow"] = 10
+        # Disable asyncpg prepared statement cache for Supabase PgBouncer pooler compatibility
+        engine_kwargs["connect_args"] = {"statement_cache_size": 0}
     return create_async_engine(normalized_url, **engine_kwargs)
 
 

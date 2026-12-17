@@ -25,6 +25,8 @@ import {
   togglePostSolved,
   voteOnPost,
 } from "@/lib/api-community";
+import { applyOptimisticVoteToPage } from "@/lib/optimistic-vote";
+import type { PaginatedPosts } from "@/types/api";
 import type { BoardType } from "@/types/api";
 
 // Props configuring whether the view renders the full Discussion Feed or Complain Board
@@ -99,12 +101,25 @@ export function CommunityFeedView({ mode, renderCreateModal }: CommunityFeedView
     queryClient.invalidateQueries({ queryKey: ["posts"] });
   };
 
-  // Vote mutation
+  // Optimistic vote mutation for instant 0ms UI feedback with rollback on error
   const voteMutation = useMutation({
     mutationFn: ({ postId, value }: { postId: string; value: -1 | 0 | 1 }) =>
       voteOnPost(postId, value),
-    onSuccess: refreshPosts,
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Vote failed."),
+    onMutate: async ({ postId, value }) => {
+      await queryClient.cancelQueries({ queryKey: ["posts"] });
+      const snapshots = queryClient.getQueriesData<PaginatedPosts>({
+        queryKey: ["posts"],
+      });
+      queryClient.setQueriesData<PaginatedPosts>({ queryKey: ["posts"] }, (old) =>
+        applyOptimisticVoteToPage(old, postId, value)
+      );
+      return { snapshots };
+    },
+    onError: (err, _vars, ctx) => {
+      ctx?.snapshots.forEach(([key, data]) => queryClient.setQueryData(key, data));
+      toast.error(err instanceof Error ? err.message : "Vote failed.");
+    },
+    onSettled: refreshPosts,
   });
 
   // Solve toggle mutation

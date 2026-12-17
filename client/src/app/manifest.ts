@@ -10,7 +10,7 @@ import type { MetadataRoute } from "next";
 // Generate the CampusBoard web application manifest
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CampusBoard — University Community",
+    name: "CampusBoard",
     short_name: "CampusBoard",
     description:
       "Single campus-wide university community for discussions, anonymous complaints, upcoming events, and real-time student chat.",

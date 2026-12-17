@@ -32,7 +32,7 @@ export function GroupHeaderTabs({ openComplaintsCount }: GroupHeaderTabsProps) {
     <section className="rounded-xl border border-[#E5E7EB] bg-white shadow-xs">
       <div className="border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
         <h1 className="text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
-          CampusBoard — University Community
+          CampusBoard · University Community
         </h1>
         <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#6B7280]">
           <Globe className="h-3.5 w-3.5" aria-hidden="true" />

@@ -20,7 +20,7 @@ const inter = Inter({
 
 // Application-wide page metadata
 export const metadata: Metadata = {
-  title: "CampusBoard — University Community",
+  title: "CampusBoard",
   description:
     "Single campus-wide university community for discussions, anonymous complaints, upcoming events, and real-time student chat.",
 };

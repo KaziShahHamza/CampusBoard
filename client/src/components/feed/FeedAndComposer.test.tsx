@@ -17,8 +17,12 @@ import { ApiError } from "@/lib/api-client";
 import { createPostSchema } from "@/lib/schemas/post";
 import type { PostItem } from "@/types/api";
 
-// Mock createPost API call and Sonner toasts
+// Mock navigation router, createPost API call, and Sonner toasts
+const mockPush = vi.fn();
 const mockCreatePost = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
 vi.mock("@/lib/api-community", () => ({
   createPost: (...args: unknown[]) => mockCreatePost(...args),
 }));
@@ -122,6 +126,10 @@ describe("FeedFilterBar, PostCard & CreatePostModal", () => {
 
     await user.click(screen.getByRole("button", { name: "Delete post" }));
     expect(onDelete).toHaveBeenCalledWith("post-1");
+
+    // Clicking the card body navigates to the post detail route
+    await user.click(screen.getByText(/semaphore exercises/i));
+    expect(mockPush).toHaveBeenCalledWith("/posts/post-1");
 
     // Anonymous complaint hides author profile link and non-owner actions
     const anonPost: PostItem = {

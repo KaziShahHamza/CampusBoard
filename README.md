@@ -2,6 +2,7 @@
 
 A full-stack university community, discussion, and issue-reporting platform designed with a clean **Facebook Groups** experience — built with **Next.js (App Router)**, **FastAPI**, **Socket.IO**, **Supabase**, and **Google Gemini AI**.
 
+> **Live Demo:** [https://campusboard-five-ebon.vercel.app](https://campusboard-five-ebon.vercel.app)  
 > **UI/UX Design in Figma:** [View the full CampusBoard Figma Design System & Screens](https://www.figma.com/design/sPRXUQUE1JFRa4xVzCDVHk/CampusBoard?node-id=0-1&t=Nx5aWrEOSODgDQNI-1)
 
 ---

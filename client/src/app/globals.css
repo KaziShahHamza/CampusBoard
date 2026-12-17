@@ -168,6 +168,53 @@ body {
   }
 }
 
+@keyframes cb-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cb-vote-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cb-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cb-dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
 /* Modal backdrop and dialog entrance utilities */
 .cb-backdrop-enter {
   animation: cb-fade-in 160ms ease-out both;
@@ -175,6 +222,38 @@ body {
 
 .cb-modal-enter {
   animation: cb-modal-pop 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Staggered card entrance for feeds and event grids */
+.cb-stagger-item {
+  animation: cb-stagger-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 8) * 45ms);
+}
+
+/* Shimmer loading skeleton surface for light and dark themes */
+.cb-shimmer {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: cb-shimmer 1.5s ease-in-out infinite;
+}
+
+.dark .cb-shimmer {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+}
+
+/* Vote score pop and chat message/typing micro-animations */
+.cb-vote-pop {
+  display: inline-block;
+  animation: cb-vote-pop 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-msg-enter {
+  animation: cb-msg-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cb-typing-dot {
+  animation: cb-dot-bounce 1.2s ease-in-out infinite;
 }
 
 /* Subtle interactive card hover lift and elevation */
@@ -197,7 +276,12 @@ body {
 /* Respect OS prefers-reduced-motion accessibility preference */
 @media (prefers-reduced-motion: reduce) {
   .cb-backdrop-enter,
-  .cb-modal-enter {
+  .cb-modal-enter,
+  .cb-stagger-item,
+  .cb-shimmer,
+  .cb-vote-pop,
+  .cb-msg-enter,
+  .cb-typing-dot {
     animation: none;
   }
   .cb-card-interactive,

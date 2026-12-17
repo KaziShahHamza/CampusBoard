@@ -255,10 +255,17 @@ export function CommunityFeedView({ mode, renderCreateModal }: CommunityFeedView
         {isLoading ? (
           <div className="space-y-3" aria-busy="true">
             {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-40 animate-pulse rounded-xl border border-[#E5E7EB] bg-white p-5"
-              />
+              <div key={n} className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-5">
+                <div className="flex items-center gap-3">
+                  <div className="cb-shimmer h-9 w-9 rounded-full" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="cb-shimmer h-3.5 w-36 rounded-md" />
+                    <div className="cb-shimmer h-2.5 w-24 rounded-md" />
+                  </div>
+                </div>
+                <div className="cb-shimmer h-4 w-3/4 rounded-md" />
+                <div className="cb-shimmer h-3 w-full rounded-md" />
+              </div>
             ))}
           </div>
         ) : isError ? (
@@ -267,16 +274,21 @@ export function CommunityFeedView({ mode, renderCreateModal }: CommunityFeedView
           </div>
         ) : data && data.items.length > 0 ? (
           <div className="space-y-4">
-            {data.items.map((post) => (
-              <PostCard
+            {data.items.map((post, idx) => (
+              <div
                 key={post.id}
-                post={post}
-                isAdmin={profile?.role === "admin"}
-                onVote={(postId, value) => voteMutation.mutate({ postId, value })}
-                onToggleSolved={(postId) => solveMutation.mutate(postId)}
-                onTogglePinned={(postId) => pinMutation.mutate(postId)}
-                onDelete={(postId) => deleteMutation.mutate(postId)}
-              />
+                className="cb-stagger-item"
+                style={{ "--stagger-index": idx } as React.CSSProperties}
+              >
+                <PostCard
+                  post={post}
+                  isAdmin={profile?.role === "admin"}
+                  onVote={(postId, value) => voteMutation.mutate({ postId, value })}
+                  onToggleSolved={(postId) => solveMutation.mutate(postId)}
+                  onTogglePinned={(postId) => pinMutation.mutate(postId)}
+                  onDelete={(postId) => deleteMutation.mutate(postId)}
+                />
+              </div>
             ))}
 
             {/* Pagination controls */}

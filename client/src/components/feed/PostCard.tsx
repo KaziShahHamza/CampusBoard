@@ -208,7 +208,8 @@ export function PostCard({
               />
             </button>
             <span
-              className={`min-w-[26px] px-1 text-center text-xs font-bold tabular-nums ${
+              key={post.vote_score}
+              className={`cb-vote-pop min-w-[26px] px-1 text-center text-xs font-bold tabular-nums ${
                 post.user_vote === 1
                   ? "text-[#2563EB]"
                   : post.user_vote === -1

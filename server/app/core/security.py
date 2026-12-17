@@ -7,10 +7,12 @@ first-login profiles, and provides reusable Student/Admin and ownership guards.
 """
 
 import uuid
+from functools import lru_cache
 
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt import PyJWKClient
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -31,17 +33,36 @@ class AuthClaims(BaseModel):
     full_name: str | None = None
 
 
+# Cached JWKS client for verifying Supabase ECC (ES256) / RSA (RS256) JWTs
+@lru_cache(maxsize=4)
+def _get_jwks_client(jwks_url: str) -> PyJWKClient:
+    return PyJWKClient(jwks_url, cache_keys=True)
+
+
 # Verify a raw Supabase JWT string and return typed identity claims
 def verify_supabase_jwt(token: str) -> AuthClaims:
     settings = get_settings()
     try:
-        payload = jwt.decode(
-            token,
-            settings.SUPABASE_JWT_SECRET,
-            algorithms=["HS256"],
-            audience=settings.SUPABASE_JWT_AUDIENCE,
-            options={"require": ["sub", "exp", "aud"]},
-        )
+        header = jwt.get_unverified_header(token)
+        alg = str(header.get("alg", "HS256"))
+        if alg in ("ES256", "RS256") and settings.SUPABASE_URL:
+            jwks_url = f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/.well-known/jwks.json"
+            signing_key = _get_jwks_client(jwks_url).get_signing_key_from_jwt(token)
+            payload = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=[alg],
+                audience=settings.SUPABASE_JWT_AUDIENCE,
+                options={"require": ["sub", "exp", "aud"]},
+            )
+        else:
+            payload = jwt.decode(
+                token,
+                settings.SUPABASE_JWT_SECRET,
+                algorithms=["HS256"],
+                audience=settings.SUPABASE_JWT_AUDIENCE,
+                options={"require": ["sub", "exp", "aud"]},
+            )
     except jwt.ExpiredSignatureError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
